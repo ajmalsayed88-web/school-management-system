@@ -46,8 +46,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}.admitted-grid{min-widt
   <button data-page="exams"><span>✎</span>Exams & Online Tests</button>
   <button data-page="results"><span>▧</span>Results & Report Cards</button>
   <button data-page="certificates"><span>▣</span>Certificates</button>
-  <div class="nav-group"><div class="nav-parent"><button data-page="fees"><span>＄</span>Fees</button><button class="nav-toggle" id="feesNavToggle" aria-label="Expand Fees menu" aria-expanded="false">+</button></div><div class="nav-submenu" id="feesSubmenu" hidden>
-<button type="button" data-fee-view="structure">Fee Structure & Discounts</button><button type="button" data-fee-view="collection">Fee Collection</button><button type="button" data-fee-view="defaulters">Fee Defaulters</button><button type="button" data-fee-view="monthly">Monthly Defaulters</button></div></div>
+  <div class="nav-group"><div class="nav-parent"><button data-page="fees" data-title="Fees Overview"><span>＄</span>Fees</button><button class="nav-toggle" id="feesNavToggle" aria-label="Expand Fees menu" aria-expanded="false">+</button></div><div class="nav-submenu" id="feesSubmenu" hidden>
+<button type="button" data-fee-view="student">Students Fee</button><button type="button" data-fee-view="structure">Fee Structure & Discounts</button><button type="button" data-fee-view="collection">Fee Collection</button><button type="button" data-fee-view="defaulters">Fee Defaulters</button><button type="button" data-fee-view="monthly">Monthly Defaulters</button></div></div>
   <button data-page="expenses"><span>▤</span>Expenses</button>
   <button data-page="timetable"><span>◷</span>Timetable</button>
   <button data-page="library"><span>▥</span>Library</button>
@@ -289,20 +289,23 @@ table{width:100%;border-collapse:collapse;font-size:13px}.admitted-grid{min-widt
  <div class="panel" id="certificatePreview" style="display:none"></div>
 </section>
   <section class="section" id="fees">
+ <div class="welcome"><div><h2>Fees Overview</h2><p>Choose a fee task from the Fees menu. Each task opens on its own page.</p></div><div class="date">Fee administration</div></div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px">
   <div class="stat"><div class="stat-top">Total billed</div><strong id="feeBilled">Rs 0</strong></div>
   <div class="stat"><div class="stat-top">Collected</div><strong id="feeCollected">Rs 0</strong></div>
   <div class="stat"><div class="stat-top">Outstanding</div><strong id="feeOutstanding">Rs 0</strong></div>
  </div>
- <div class="panel" id="feeStructurePanel"><div class="panel-head"><h3>Fee Structure & Discounts</h3></div>
-<form id="feeStructureForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
-<label style="font-size:12px;color:#586779">Class<select id="feeStructureClass" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select class</option></select></label>
-<label style="font-size:12px;color:#586779">Monthly tuition (Rs)<input id="feeStructureTuition" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
-<label style="font-size:12px;color:#586779">Other monthly charges (Rs)<input id="feeStructureOther" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
-<label style="font-size:12px;color:#586779">Default discount (Rs)<input id="feeStructureDiscount" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
-<div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Save Fee Structure</button></div></form>
-<div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Class</th><th>Tuition</th><th>Other charges</th><th>Discount</th></tr></thead><tbody id="feeStructureRows"><tr><td colspan="4" class="empty">No fee structures saved.</td></tr></tbody></table></div></div>
- <div class="panel" id="feeInvoicePanel">
+ <div class="panel"><div class="panel-head"><h3>Fee Management Pages</h3><small>Select a task</small></div>
+ <div class="quick">
+  <button data-fee-view="student"><b>＋</b>Students Fee</button>
+  <button data-fee-view="structure"><b>▤</b>Fee Structure & Discounts</button>
+  <button data-fee-view="collection"><b>＄</b>Fee Collection</button>
+  <button data-fee-view="defaulters"><b>!</b>Fee Defaulters</button>
+  <button data-fee-view="monthly"><b>◷</b>Monthly Defaulters</button>
+ </div></div>
+ <div class="notice"><b>Important demo limitation:</b> Fees, payments and expenses are stored only in this browser using local storage. This is not a secure accounting system, does not process bank payments, and must not be used as the school's official financial ledger until protected accounts, database, permissions and backups are implemented.</div>
+</section>
+<section class="section" id="fee-students"><div class="welcome"><div><h2>Students Fee</h2><p>Select a student and assign their fee for a particular month or period.</p></div></div><div class="panel" id="feeInvoicePanel">
   <div class="panel-head"><h3>Create Student Fee Invoice</h3><span id="feeInvoiceCount" class="pill">0 invoices</span></div>
   <form id="feeInvoiceForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
    <label style="font-size:12px;color:#586779">Active student<select id="feeStudent" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select student</option></select></label>
@@ -313,8 +316,16 @@ table{width:100%;border-collapse:collapse;font-size:13px}.admitted-grid{min-widt
    <label style="font-size:12px;color:#586779">Due date<input id="feeDueDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
    <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">＋ Create Invoice</button></div>
   </form>
- </div>
- <div class="panel" id="feeCollectionPanel">
+ </div></section>
+<section class="section" id="fee-structure"><div class="welcome"><div><h2>Fee Structure & Discounts</h2><p>Set monthly class fees and default discounts.</p></div></div><div class="panel" id="feeStructurePanel"><div class="panel-head"><h3>Fee Structure & Discounts</h3></div>
+<form id="feeStructureForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+<label style="font-size:12px;color:#586779">Class<select id="feeStructureClass" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select class</option></select></label>
+<label style="font-size:12px;color:#586779">Monthly tuition (Rs)<input id="feeStructureTuition" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<label style="font-size:12px;color:#586779">Other monthly charges (Rs)<input id="feeStructureOther" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<label style="font-size:12px;color:#586779">Default discount (Rs)<input id="feeStructureDiscount" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Save Fee Structure</button></div></form>
+<div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Class</th><th>Tuition</th><th>Other charges</th><th>Discount</th></tr></thead><tbody id="feeStructureRows"><tr><td colspan="4" class="empty">No fee structures saved.</td></tr></tbody></table></div></div></section>
+<section class="section" id="fee-collection"><div class="welcome"><div><h2>Fee Collection</h2><p>Record payments and review issued invoices.</p></div></div><div class="panel" id="feeCollectionPanel">
   <div class="panel-head"><h3>Record Fee Payment</h3></div>
   <form id="feePaymentForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
    <label style="font-size:12px;color:#586779">Invoice<select id="feePaymentInvoice" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select unpaid invoice</option></select></label>
@@ -323,15 +334,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}.admitted-grid{min-widt
    <label style="font-size:12px;color:#586779">Payment method<select id="feePaymentMethod" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option>Cash</option><option>Bank transfer</option><option>Cheque</option><option>Other</option></select></label>
    <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#187344;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Save Payment</button></div>
   </form>
- </div>
- <div class="panel" id="feeDefaultersPanel">
+ </div><div class="panel" id="feeDefaultersPanel">
   <div class="panel-head"><h3>Invoices & Fee Dues</h3><input id="feeSearch" placeholder="Search invoice or student" style="max-width:240px;padding:9px;border:1px solid #d9e0e8;border-radius:7px"></div>
   <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Invoice</th><th>Student</th><th>Period</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="feeInvoiceRows"><tr><td colspan="8" class="empty">No invoices created yet.</td></tr></tbody></table></div>
- </div>
- <div class="panel" id="feeMonthlyDefaultersPanel"><div class="panel-head"><h3>Monthly Defaulters</h3><select id="monthlyDefaulterPeriod" style="max-width:230px;padding:9px"><option value="">All fee months</option></select></div><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee Month</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody id="monthlyDefaulterRows"><tr><td colspan="8" class="empty">No monthly defaulters.</td></tr></tbody></table></div></div>
-<div class="panel" id="feeAllDefaultersPanel"><div class="panel-head"><h3>Fee Defaulters</h3><small>Students with outstanding balances</small></div><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee Month</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody id="feeDefaulterRows"><tr><td colspan="8" class="empty">No fee defaulters.</td></tr></tbody></table></div></div>
- <div class="notice"><b>Important demo limitation:</b> Fees, payments and expenses are stored only in this browser using local storage. This is not a secure accounting system, does not process bank payments, and must not be used as the school's official financial ledger until protected accounts, database, permissions and backups are implemented.</div>
-</section>
+ </div></section>
+<section class="section" id="fee-defaulters"><div class="welcome"><div><h2>Fee Defaulters</h2><p>View students with outstanding fee balances.</p></div></div><div class="panel" id="feeAllDefaultersPanel"><div class="panel-head"><h3>Fee Defaulters</h3><small>Students with outstanding balances</small></div><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee Month</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody id="feeDefaulterRows"><tr><td colspan="8" class="empty">No fee defaulters.</td></tr></tbody></table></div></div></section>
+<section class="section" id="fee-monthly"><div class="welcome"><div><h2>Monthly Defaulters</h2><p>Choose a fee month to see students with unpaid balances.</p></div></div><div class="panel" id="feeMonthlyDefaultersPanel"><div class="panel-head"><h3>Monthly Defaulters</h3><select id="monthlyDefaulterPeriod" style="max-width:230px;padding:9px"><option value="">All fee months</option></select></div><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee Month</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody id="monthlyDefaulterRows"><tr><td colspan="8" class="empty">No monthly defaulters.</td></tr></tbody></table></div></div></section>
   <section class="section" id="expenses">
  <div class="welcome"><div><h2>Expenses Management</h2><p>Record, review and track school operating expenses separately from student fees.</p></div><div class="date">School expenses</div></div>
  <div class="stats">
@@ -907,7 +915,7 @@ document.getElementById('feeStructureForm').addEventListener('submit',e=>{
 document.getElementById('feeStudent').addEventListener('change',()=>{const st=students.find(x=>x.id===document.getElementById('feeStudent').value),v=st&&schoolFeeStructures.find(x=>x.className===st.className);if(v){document.getElementById('feeTuition').value=v.tuition;document.getElementById('feeOther').value=v.other;document.getElementById('feeDiscount').value=v.discount;}});
 document.getElementById('monthlyDefaulterPeriod').addEventListener('change',renderFees);
 document.getElementById('feesNavToggle').addEventListener('click',()=>{const m=document.getElementById('feesSubmenu'),open=m.hidden;m.hidden=!open;document.getElementById('feesNavToggle').textContent=open?'':'+';document.getElementById('feesNavToggle').setAttribute('aria-expanded',String(open));});
-document.querySelectorAll('[data-fee-view]').forEach(b=>b.addEventListener('click',()=>{showPage('fees');const m=document.getElementById('feesSubmenu');m.hidden=false;document.getElementById('feesNavToggle').textContent='';document.getElementById('feesNavToggle').setAttribute('aria-expanded','true');const ids={structure:'feeStructurePanel',collection:'feeCollectionPanel',defaulters:'feeAllDefaultersPanel',monthly:'feeMonthlyDefaultersPanel'};document.getElementById(ids[b.dataset.feeView]).scrollIntoView({behavior:'smooth',block:'start'});}));
+document.querySelectorAll('[data-fee-view]').forEach(b=>b.addEventListener('click',()=>{const pages={student:'fee-students',structure:'fee-structure',collection:'fee-collection',defaulters:'fee-defaulters',monthly:'fee-monthly'};const titles={student:'Students Fee',structure:'Fee Structure & Discounts',collection:'Fee Collection',defaulters:'Fee Defaulters',monthly:'Monthly Defaulters'};showPage(pages[b.dataset.feeView]||'fees');document.getElementById('pageTitle').textContent=titles[b.dataset.feeView]||'Fees Overview';const m=document.getElementById('feesSubmenu');m.hidden=false;document.getElementById('feesNavToggle').textContent='';document.getElementById('feesNavToggle').setAttribute('aria-expanded','true');}));
 document.getElementById('feeInvoiceForm').addEventListener('submit',e=>{
  e.preventDefault();const studentId=document.getElementById('feeStudent').value,period=document.getElementById('feePeriod').value.trim(),tuition=Number(document.getElementById('feeTuition').value),other=Number(document.getElementById('feeOther').value),discount=Number(document.getElementById('feeDiscount').value),dueDate=document.getElementById('feeDueDate').value;
  if(!students.some(s=>s.id===studentId&&s.status==='Active')){alert('Select an active student.');return}
