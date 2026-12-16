@@ -1140,6 +1140,7 @@ function initExamWorkspaces(){
  ['dateClass','rollClass','resultViewClass','resultSummaryClass','annualClass'].forEach(id=>exClassOptions(id,true));
  const rollClassSelect=document.getElementById('rollClass');if(rollClassSelect){rollClassSelect.innerHTML='<option value="Prep">Prep</option>';rollClassSelect.value='Prep';}
  ['dateExam','rollExam','awardExam','resultViewExam','resultSummaryExam'].forEach(id=>exExamOptions(id,true));
+ ['dmcExam','gradeDmcExam'].forEach(id=>exExamOptions(id,false));
  ['dmcStudent','gradeDmcStudent'].forEach(exStudentOptions);
  renderGradeScale();renderDatesheet();renderRolls();renderAwardSubjects();
 }
