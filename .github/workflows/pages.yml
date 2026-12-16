@@ -1,4 +1,5 @@
 name: Deploy school website to GitHub Pages
+# Fresh push creates a clean Pages artifact; avoid rerunning an upload step from a failed run.
 
 on:
   push:
