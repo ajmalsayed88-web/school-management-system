@@ -265,7 +265,52 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
  </div>
  <div class="panel" id="certificatePreview" style="display:none"></div>
 </section>
-  <section class="section" id="fees"><div class="panel"><h3>Fees & Accounts</h3><p class="empty">Fee structures, invoices, receipts, dues, concessions, expense records and financial reports.</p></div></section>
+  <section class="section" id="fees">
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px">
+  <div class="stat"><div class="stat-top">Total billed</div><strong id="feeBilled">Rs 0</strong></div>
+  <div class="stat"><div class="stat-top">Collected</div><strong id="feeCollected">Rs 0</strong></div>
+  <div class="stat"><div class="stat-top">Outstanding</div><strong id="feeOutstanding">Rs 0</strong></div>
+  <div class="stat"><div class="stat-top">Expenses recorded</div><strong id="feeExpenses">Rs 0</strong></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Create Student Fee Invoice</h3><span id="feeInvoiceCount" class="pill">0 invoices</span></div>
+  <form id="feeInvoiceForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
+   <label style="font-size:12px;color:#586779">Active student<select id="feeStudent" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select student</option></select></label>
+   <label style="font-size:12px;color:#586779">Fee month / description<input id="feePeriod" required placeholder="e.g. January 2027" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Tuition fee (Rs)<input id="feeTuition" type="number" min="0" step="1" value="0" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Other charges (Rs)<input id="feeOther" type="number" min="0" step="1" value="0" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Concession / discount (Rs)<input id="feeDiscount" type="number" min="0" step="1" value="0" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Due date<input id="feeDueDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">＋ Create Invoice</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Record Fee Payment</h3></div>
+  <form id="feePaymentForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
+   <label style="font-size:12px;color:#586779">Invoice<select id="feePaymentInvoice" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select unpaid invoice</option></select></label>
+   <label style="font-size:12px;color:#586779">Amount received (Rs)<input id="feePaymentAmount" type="number" min="1" step="1" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Payment date<input id="feePaymentDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Payment method<select id="feePaymentMethod" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option>Cash</option><option>Bank transfer</option><option>Cheque</option><option>Other</option></select></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#187344;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Save Payment</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Invoices & Fee Dues</h3><input id="feeSearch" placeholder="Search invoice or student" style="max-width:240px;padding:9px;border:1px solid #d9e0e8;border-radius:7px"></div>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Invoice</th><th>Student</th><th>Period</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="feeInvoiceRows"><tr><td colspan="8" class="empty">No invoices created yet.</td></tr></tbody></table></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Record School Expense</h3></div>
+  <form id="expenseForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+   <label style="font-size:12px;color:#586779">Expense description<input id="expenseDescription" required placeholder="e.g. Electricity bill" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Category<select id="expenseCategory" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option>Utilities</option><option>Staff</option><option>Supplies</option><option>Maintenance</option><option>Transport</option><option>Other</option></select></label>
+   <label style="font-size:12px;color:#586779">Amount (Rs)<input id="expenseAmount" type="number" min="1" step="1" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Expense date<input id="expenseDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Save Expense</button></div>
+  </form>
+  <div style="overflow-x:auto;margin-top:16px"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody id="expenseRows"><tr><td colspan="4" class="empty">No expenses recorded.</td></tr></tbody></table></div>
+ </div>
+ <div class="notice"><b>Important demo limitation:</b> Fees, payments and expenses are stored only in this browser using local storage. This is not a secure accounting system, does not process bank payments, and must not be used as the school's official financial ledger until protected accounts, database, permissions and backups are implemented.</div>
+</section>
   <section class="section" id="timetable"><div class="panel"><h3>Timetable</h3><p class="empty">Class timetables, teacher schedules, periods, rooms and exam timetables.</p></div></section>
   <section class="section" id="library"><div class="panel"><h3>Library</h3><p class="empty">Book catalogue, issue and return records, due dates and library reports.</p></div></section>
   <section class="section" id="transport"><div class="panel"><h3>Transport</h3><p class="empty">Routes, vehicles, drivers, student allocations and transport fee records.</p></div></section>
@@ -608,6 +653,64 @@ document.getElementById('certificateForm').addEventListener('submit',e=>{
 document.getElementById('certificateSearch').addEventListener('input',renderCertificates);
 document.getElementById('certificateDate').value=today();
 renderCertificates();
+
+
+// Fees and accounts demo: invoices, partial payments, printable receipts and expenses.
+let schoolFeeInvoices=[],schoolFeePayments=[],schoolExpenses=[];
+try{schoolFeeInvoices=JSON.parse(localStorage.getItem('schoolDemoFeeInvoices')||'[]')}catch(e){schoolFeeInvoices=[]}
+try{schoolFeePayments=JSON.parse(localStorage.getItem('schoolDemoFeePayments')||'[]')}catch(e){schoolFeePayments=[]}
+try{schoolExpenses=JSON.parse(localStorage.getItem('schoolDemoExpenses')||'[]')}catch(e){schoolExpenses=[]}
+const feeMoney=n=>'Rs '+Number(n||0).toLocaleString('en-PK');
+function feePaid(invoiceId){return schoolFeePayments.filter(p=>p.invoiceId===invoiceId).reduce((sum,p)=>sum+Number(p.amount||0),0)}
+function renderFees(){
+ const studentSelect=document.getElementById('feeStudent'),current=studentSelect.value;
+ studentSelect.innerHTML='<option value="">Select student</option>'+students.filter(s=>s.status==='Active').map(s=>'<option value="'+escapeText(s.id)+'">'+escapeText(s.name)+' · '+escapeText(s.admission)+'</option>').join('');
+ if(students.some(s=>s.id===current&&s.status==='Active'))studentSelect.value=current;
+ const total=schoolFeeInvoices.reduce((n,x)=>n+Number(x.total),0),paid=schoolFeeInvoices.reduce((n,x)=>n+feePaid(x.id),0),expense=schoolExpenses.reduce((n,x)=>n+Number(x.amount),0);
+ document.getElementById('feeBilled').textContent=feeMoney(total);document.getElementById('feeCollected').textContent=feeMoney(paid);document.getElementById('feeOutstanding').textContent=feeMoney(Math.max(0,total-paid));document.getElementById('feeExpenses').textContent=feeMoney(expense);
+ document.getElementById('feeInvoiceCount').textContent=schoolFeeInvoices.length+' invoices';
+ const paySelect=document.getElementById('feePaymentInvoice'),prev=paySelect.value;
+ const open=schoolFeeInvoices.filter(x=>feePaid(x.id)<Number(x.total));
+ paySelect.innerHTML='<option value="">Select unpaid invoice</option>'+open.map(x=>{const st=students.find(s=>s.id===x.studentId);return '<option value="'+escapeText(x.id)+'">'+escapeText(x.number)+' · '+escapeText(st?st.name:'Student')+' · balance '+feeMoney(x.total-feePaid(x.id))+'</option>'}).join('');
+ if(open.some(x=>x.id===prev))paySelect.value=prev;
+ const q=(document.getElementById('feeSearch').value||'').toLowerCase();
+ const shown=schoolFeeInvoices.filter(x=>{const st=students.find(s=>s.id===x.studentId);return [x.number,x.period,st?st.name:'',st?st.admission:''].join(' ').toLowerCase().includes(q)});
+ const body=document.getElementById('feeInvoiceRows');
+ body.innerHTML=shown.length?shown.map(x=>{const st=students.find(s=>s.id===x.studentId),p=feePaid(x.id),bal=Math.max(0,x.total-p),status=bal===0?'Paid':p>0?'Partial':'Unpaid';return '<tr><td>'+escapeText(x.number)+'</td><td>'+escapeText(st?st.name:'Student unavailable')+'</td><td>'+escapeText(x.period)+'</td><td>'+feeMoney(x.total)+'</td><td>'+feeMoney(p)+'</td><td>'+feeMoney(bal)+'</td><td>'+status+'</td><td><button data-print-invoice="'+escapeText(x.id)+'" style="border:0;border-radius:6px;padding:6px 9px;background:#e8f0ff;color:#245b91;cursor:pointer">Invoice</button></td></tr>'}).join(''):'<tr><td colspan="8" class="empty">No matching invoices.</td></tr>';
+ body.querySelectorAll('[data-print-invoice]').forEach(b=>b.addEventListener('click',()=>printFeeInvoice(b.dataset.printInvoice)));
+ const erows=document.getElementById('expenseRows');
+ erows.innerHTML=schoolExpenses.length?schoolExpenses.slice().reverse().map(x=>'<tr><td>'+escapeText(x.date)+'</td><td>'+escapeText(x.description)+'</td><td>'+escapeText(x.category)+'</td><td>'+feeMoney(x.amount)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No expenses recorded.</td></tr>';
+}
+function printFeeInvoice(id){
+ const x=schoolFeeInvoices.find(v=>v.id===id);if(!x)return;
+ const st=students.find(s=>s.id===x.studentId),payments=schoolFeePayments.filter(p=>p.invoiceId===id),paid=feePaid(id);
+ const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the invoice.');return}
+ w.document.write('<!doctype html><html><head><title>Fee Invoice</title><style>body{font-family:Arial;padding:30px;color:#1d2a3a}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{padding:10px;border:1px solid #ddd;text-align:left}</style></head><body><h1>School Name</h1><h2>Fee Invoice</h2><p>Invoice: '+escapeText(x.number)+'<br>Student: '+escapeText(st?st.name:'Student unavailable')+'<br>Admission: '+escapeText(st?st.admission:'—')+'<br>Class: '+escapeText(st?st.className:'—')+'<br>Period: '+escapeText(x.period)+'<br>Due date: '+escapeText(x.dueDate)+'</p><table><tr><th>Description</th><th>Amount</th></tr><tr><td>Tuition</td><td>'+feeMoney(x.tuition)+'</td></tr><tr><td>Other charges</td><td>'+feeMoney(x.other)+'</td></tr><tr><td>Discount</td><td>- '+feeMoney(x.discount)+'</td></tr><tr><th>Total</th><th>'+feeMoney(x.total)+'</th></tr><tr><td>Paid</td><td>'+feeMoney(paid)+'</td></tr><tr><th>Balance</th><th>'+feeMoney(Math.max(0,x.total-paid))+'</th></tr></table><h3>Payments</h3><p>'+ (payments.length?payments.map(p=>escapeText(p.date)+' — '+feeMoney(p.amount)+' ('+escapeText(p.method)+')').join('<br>'):'No payments recorded yet.')+'</p></body></html>');w.document.close();w.focus();w.print();
+}
+document.getElementById('feeInvoiceForm').addEventListener('submit',e=>{
+ e.preventDefault();const studentId=document.getElementById('feeStudent').value,period=document.getElementById('feePeriod').value.trim(),tuition=Number(document.getElementById('feeTuition').value),other=Number(document.getElementById('feeOther').value),discount=Number(document.getElementById('feeDiscount').value),dueDate=document.getElementById('feeDueDate').value;
+ if(!students.some(s=>s.id===studentId&&s.status==='Active')){alert('Select an active student.');return}
+ if([tuition,other,discount].some(n=>!Number.isFinite(n)||n<0)||tuition+other-discount<=0||discount>tuition+other){alert('Check the fee amounts and discount. The final invoice must be greater than zero.');return}
+ if(schoolFeeInvoices.some(x=>x.studentId===studentId&&x.period.toLowerCase()===period.toLowerCase())){alert('An invoice already exists for this student and fee period.');return}
+ const total=tuition+other-discount,number='FEE-'+new Date().getFullYear()+'-'+String(Date.now()).slice(-7);
+ schoolFeeInvoices.push({id:'fee-'+Date.now()+'-'+Math.random().toString(16).slice(2),number,studentId,period,tuition,other,discount,total,dueDate});
+ localStorage.setItem('schoolDemoFeeInvoices',JSON.stringify(schoolFeeInvoices));e.target.reset();document.getElementById('feeDueDate').value=today();renderFees();alert('Invoice '+number+' created.');
+});
+document.getElementById('feePaymentForm').addEventListener('submit',e=>{
+ e.preventDefault();const invoiceId=document.getElementById('feePaymentInvoice').value,amount=Number(document.getElementById('feePaymentAmount').value),date=document.getElementById('feePaymentDate').value,method=document.getElementById('feePaymentMethod').value,invoice=schoolFeeInvoices.find(x=>x.id===invoiceId);
+ if(!invoice||!Number.isFinite(amount)||amount<=0){alert('Select an invoice and enter a valid payment amount.');return}
+ const balance=invoice.total-feePaid(invoiceId);if(amount>balance){alert('Payment cannot exceed the outstanding balance of '+feeMoney(balance)+'.');return}
+ const payment={id:'pay-'+Date.now()+'-'+Math.random().toString(16).slice(2),receipt:'RCT-'+new Date().getFullYear()+'-'+String(Date.now()).slice(-7),invoiceId,amount,date,method};
+ schoolFeePayments.push(payment);localStorage.setItem('schoolDemoFeePayments',JSON.stringify(schoolFeePayments));e.target.reset();document.getElementById('feePaymentDate').value=today();renderFees();
+ if(confirm('Payment saved. Print receipt '+payment.receipt+' now?')){const st=students.find(s=>s.id===invoice.studentId),w=window.open('','_blank');if(w){w.document.write('<!doctype html><html><head><title>Fee Receipt</title><style>body{font-family:Arial;padding:35px;color:#1d2a3a}</style></head><body><h1>School Name</h1><h2>Official-style Fee Receipt (Demo)</h2><p>Receipt No.: '+escapeText(payment.receipt)+'<br>Invoice: '+escapeText(invoice.number)+'<br>Student: '+escapeText(st?st.name:'Student')+'<br>Admission No.: '+escapeText(st?st.admission:'—')+'<br>Amount received: '+feeMoney(amount)+'<br>Date: '+escapeText(date)+'<br>Method: '+escapeText(method)+'<br>Remaining balance: '+feeMoney(invoice.total-feePaid(invoiceId))+'</p><p>____________________<br>Accounts office</p></body></html>');w.document.close();w.print()}else alert('Allow pop-ups to print the receipt.') }
+});
+document.getElementById('expenseForm').addEventListener('submit',e=>{
+ e.preventDefault();const description=document.getElementById('expenseDescription').value.trim(),category=document.getElementById('expenseCategory').value,amount=Number(document.getElementById('expenseAmount').value),date=document.getElementById('expenseDate').value;
+ if(!description||!Number.isFinite(amount)||amount<=0||!date){alert('Enter a valid expense and date.');return}
+ schoolExpenses.push({id:'exp-'+Date.now(),description,category,amount,date});localStorage.setItem('schoolDemoExpenses',JSON.stringify(schoolExpenses));e.target.reset();document.getElementById('expenseDate').value=today();renderFees();
+});
+document.getElementById('feeSearch').addEventListener('input',renderFees);
+document.getElementById('feeDueDate').value=today();document.getElementById('feePaymentDate').value=today();document.getElementById('expenseDate').value=today();renderFees();
 
 renderStudents();
 // Fresh deployment trigger: corrected report-card script and navigation handlers.
