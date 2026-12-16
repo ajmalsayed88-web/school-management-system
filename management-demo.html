@@ -247,7 +247,24 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
  </div>
  <div class="notice"><b>Demo limitation:</b> Results are stored only in this browser on this device. These are not official records and are not shared with students or parents. Connect secure accounts and a protected database before using real student marks.</div>
 </section>
-  <section class="section" id="certificates"><div class="panel"><h3>Certificates</h3><p class="empty">Generate and print school-leaving, character, transfer, achievement and course certificates with verification numbers.</p></div></section>
+  <section class="section" id="certificates">
+ <div class="panel">
+  <div class="panel-head"><h3>Issue Student Certificate</h3><span id="certificateCount" class="pill">0 issued</span></div>
+  <form id="certificateForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px">
+   <label style="font-size:12px;color:#586779">Student<select id="certificateStudent" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select active student</option></select></label>
+   <label style="font-size:12px;color:#586779">Certificate type<select id="certificateType" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select type</option><option>Character Certificate</option><option>School Leaving Certificate</option><option>Transfer Certificate</option><option>Achievement Certificate</option><option>Course Completion Certificate</option><option>Study Certificate</option></select></label>
+   <label style="font-size:12px;color:#586779">Issue date<input id="certificateDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Details / remarks<input id="certificateDetails" maxlength="240" placeholder="Optional details" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 16px;cursor:pointer">＋ Generate Certificate</button></div>
+  </form>
+  <div class="notice"><b>Demo limitation:</b> Certificate records are stored only in this browser. Printed certificates are previews and are not officially verified. Use secure accounts and a protected database before issuing real documents.</div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Issued Certificate Register</h3><input id="certificateSearch" placeholder="Search student or certificate no." style="max-width:260px;padding:9px;border:1px solid #d9e0e8;border-radius:7px"></div>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Certificate No.</th><th>Student</th><th>Type</th><th>Issue date</th><th>Action</th></tr></thead><tbody id="certificateRows"><tr><td colspan="5" class="empty">No certificates issued yet.</td></tr></tbody></table></div>
+ </div>
+ <div class="panel" id="certificatePreview" style="display:none"></div>
+</section>
   <section class="section" id="fees"><div class="panel"><h3>Fees & Accounts</h3><p class="empty">Fee structures, invoices, receipts, dues, concessions, expense records and financial reports.</p></div></section>
   <section class="section" id="timetable"><div class="panel"><h3>Timetable</h3><p class="empty">Class timetables, teacher schedules, periods, rooms and exam timetables.</p></div></section>
   <section class="section" id="library"><div class="panel"><h3>Library</h3><p class="empty">Book catalogue, issue and return records, due dates and library reports.</p></div></section>
@@ -553,6 +570,44 @@ document.getElementById('refreshResultSummary').addEventListener('click',renderC
 document.getElementById('summaryClass').addEventListener('change',renderClassResultSummary);
 document.getElementById('summaryExam').addEventListener('change',renderClassResultSummary);
 renderResults();
+
+
+// Certificates: local browser demo register and printable certificate previews.
+let schoolCertificates=[];
+try{schoolCertificates=JSON.parse(localStorage.getItem('schoolDemoCertificates')||'[]')}catch(e){schoolCertificates=[]}
+const certificateStudent=document.getElementById('certificateStudent');
+function renderCertificates(){
+ const current=certificateStudent.value;
+ certificateStudent.innerHTML='<option value="">Select active student</option>'+students.filter(s=>s.status==='Active').map(s=>'<option value="'+escapeText(s.id)+'">'+escapeText(s.name)+' · '+escapeText(s.admission)+'</option>').join('');
+ if(students.some(s=>s.id===current&&s.status==='Active'))certificateStudent.value=current;
+ const q=(document.getElementById('certificateSearch').value||'').toLowerCase();
+ const rows=schoolCertificates.filter(x=>{const st=students.find(s=>s.id===x.studentId);return [x.number,x.type,st?st.name:'',st?st.admission:''].join(' ').toLowerCase().includes(q)});
+ document.getElementById('certificateCount').textContent=schoolCertificates.length+' issued';
+ const body=document.getElementById('certificateRows');
+ body.innerHTML=rows.length?rows.map(x=>{const st=students.find(s=>s.id===x.studentId);return '<tr><td>'+escapeText(x.number)+'</td><td>'+escapeText(st?st.name:'Student record unavailable')+'</td><td>'+escapeText(x.type)+'</td><td>'+escapeText(x.date)+'</td><td><button data-print-certificate="'+escapeText(x.id)+'" style="border:0;border-radius:6px;padding:7px 10px;background:#e8f0ff;color:#245b91;cursor:pointer">Preview / Print</button></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">No matching certificates.</td></tr>';
+ body.querySelectorAll('[data-print-certificate]').forEach(b=>b.addEventListener('click',()=>showCertificate(b.dataset.printCertificate)));
+}
+function showCertificate(id){
+ const x=schoolCertificates.find(c=>c.id===id);if(!x)return;
+ const st=students.find(s=>s.id===x.studentId);if(!st){alert('The student record could not be found.');return}
+ const preview=document.getElementById('certificatePreview');preview.style.display='block';
+ preview.innerHTML='<div id="certificatePaper" style="border:8px double #c49a42;padding:34px;text-align:center;background:#fffdf7;color:#26364a;max-width:850px;margin:auto"><div style="font-size:12px;letter-spacing:3px;color:#98752e">SCHOOL NAME</div><h2 style="font-family:Georgia,serif;font-size:30px;margin:12px 0;color:#142b4a">CERTIFICATE</h2><div style="height:2px;background:#d7a943;width:65%;margin:0 auto 25px"></div><h3 style="font-size:21px">'+escapeText(x.type)+'</h3><p style="font-family:Georgia,serif;font-size:18px;line-height:1.9;margin:28px 0">This is to certify that <b>'+escapeText(st.name)+'</b>, Admission No. <b>'+escapeText(st.admission)+'</b>, of <b>'+escapeText(st.className)+'</b>, is hereby awarded this certificate.</p><p style="font-size:14px;line-height:1.7">'+escapeText(x.details||'Issued by the school administration.')+'</p><div style="display:flex;justify-content:space-between;gap:20px;margin-top:55px;text-align:left;font-size:12px"><span>Certificate No.: '+escapeText(x.number)+'<br>Issue date: '+escapeText(x.date)+'</span><span style="text-align:right">____________________<br>Principal</span></div></div><div style="text-align:center;margin-top:14px"><button id="printCertificateButton" style="border:0;background:#245b91;color:white;border-radius:7px;padding:10px 18px;cursor:pointer">Print Certificate</button></div>';
+ document.getElementById('printCertificateButton').addEventListener('click',()=>{const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the certificate.');return}w.document.write('<!doctype html><html><head><title>Student Certificate</title><style>body{font-family:Arial;padding:25px}@page{size:A4 landscape;margin:15mm}</style></head><body>'+document.getElementById('certificatePaper').outerHTML+'</body></html>');w.document.close();w.focus();w.print()});
+ preview.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('certificateForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const st=students.find(s=>s.id===certificateStudent.value&&s.status==='Active');
+ const type=document.getElementById('certificateType').value,date=document.getElementById('certificateDate').value,details=document.getElementById('certificateDetails').value.trim();
+ if(!st){alert('Select an active student.');return}
+ const number='CERT-'+new Date().getFullYear()+'-'+String(Date.now()).slice(-7);
+ const record={id:'cert-'+Date.now()+'-'+Math.random().toString(16).slice(2),number,studentId:st.id,type,date,details};
+ schoolCertificates.push(record);localStorage.setItem('schoolDemoCertificates',JSON.stringify(schoolCertificates));
+ document.getElementById('certificateForm').reset();document.getElementById('certificateDate').value=today();renderCertificates();showCertificate(record.id);
+});
+document.getElementById('certificateSearch').addEventListener('input',renderCertificates);
+document.getElementById('certificateDate').value=today();
+renderCertificates();
 
 renderStudents();
 // Fresh deployment trigger: corrected report-card script and navigation handlers.
