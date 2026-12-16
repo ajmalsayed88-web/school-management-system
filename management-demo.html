@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Management Dashboard</title>
+<style>
+:root{--navy:#142b4a;--blue:#245b91;--gold:#d7a943;--bg:#f3f6fa;--ink:#1d2a3a;--muted:#6d7b8d;--line:#e5eaf0;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}.sidebar{width:250px;background:var(--navy);color:#fff;padding:22px 16px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 24px;border-bottom:1px solid #ffffff24}.logo{width:42px;height:42px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:22px}.brand strong{display:block;font-size:15px}.brand small{color:#c3d0df}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#aebed0;margin:24px 10px 9px}.nav button{width:100%;border:0;background:transparent;color:#dce5ef;text-align:left;padding:12px;border-radius:9px;margin:2px 0;cursor:pointer;font-size:14px}.nav button:hover,.nav button.active{background:#ffffff19;color:#fff}.nav button span{display:inline-block;width:25px}
+.main{flex:1;min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}.topbar h1{font-size:19px;margin:0}.top-right{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:13px}.avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#e9eff7;color:var(--navy);font-weight:bold}
+.content{padding:28px 30px;max-width:1400px;margin:auto}.welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.welcome h2{font-size:25px;margin:0 0 7px}.welcome p{margin:0;color:var(--muted);font-size:14px}.date{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:9px;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:13px}.stat{padding:19px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}.stat-icon{width:36px;height:36px;border-radius:10px;background:#edf3fa;display:grid;place-items:center;font-size:18px}.stat strong{display:block;font-size:27px;margin:12px 0 5px;color:var(--navy)}.stat small{color:#8290a0;font-size:12px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}.panel{padding:20px;margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.panel h3{font-size:16px;margin:0}.panel-head small{color:var(--muted)}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.quick button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:15px 8px;cursor:pointer;color:var(--ink);font-size:12px}.quick button:hover{border-color:var(--blue);background:#f7faff}.quick b{display:block;font-size:21px;margin-bottom:7px;color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600;padding:11px 8px;border-bottom:1px solid var(--line)}td{padding:13px 8px;border-bottom:1px solid #f0f2f5}tr:last-child td{border-bottom:0}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#fff4dd;color:#986b13}.pill.green{background:#e8f7ee;color:#277747}
+.activity{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #f0f2f5;font-size:13px}.activity:last-child{border:0}.dot{width:9px;height:9px;background:var(--gold);border-radius:50%;margin-top:4px;flex-shrink:0}.activity small{display:block;color:var(--muted);margin-top:4px}
+.notice{background:#fff9eb;border:1px solid #f2e2bd;border-radius:10px;padding:13px;color:#77591e;font-size:12px;line-height:1.5;margin-top:14px}
+.section{display:none}.section.active{display:block}.empty{padding:28px;text-align:center;color:var(--muted);background:#fafbfd;border:1px dashed #d9e0e8;border-radius:10px;font-size:13px}
+@media(max-width:950px){.sidebar{width:210px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){.layout{display:block}.sidebar{width:100%;padding:12px}.brand{padding-bottom:12px}.nav{display:flex;overflow-x:auto;gap:5px}.nav-label{display:none}.nav button{white-space:nowrap;width:auto;padding:9px 11px;font-size:12px}.topbar{height:60px;padding:0 16px}.top-right .role{display:none}.content{padding:20px 14px}.welcome{align-items:flex-start;flex-direction:column}.stats{gap:10px}.stat{padding:14px}.stat strong{font-size:23px}.quick{grid-template-columns:repeat(2,1fr)}.panel{padding:15px;overflow-x:auto}table{min-width:470px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">S</div><div><strong>School Name</strong><small>Management System</small></div></div>
+ <div class="nav-label">MAIN MENU</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span>▦</span>Dashboard</button>
+  <button data-page="students"><span>♟</span>Students</button>
+  <button data-page="teachers"><span>♙</span>Teachers & Staff</button>
+  <button data-page="attendance"><span>✓</span>Attendance</button>
+  <button data-page="classes"><span>▤</span>Classes & Subjects</button>
+  <button data-page="exams"><span>✎</span>Exams & Online Tests</button>
+  <button data-page="results"><span>▧</span>Results & Report Cards</button>
+  <button data-page="certificates"><span>▣</span>Certificates</button>
+  <button data-page="fees"><span>＄</span>Fees & Accounts</button>
+  <button data-page="timetable"><span>◷</span>Timetable</button>
+  <button data-page="library"><span>▥</span>Library</button>
+  <button data-page="transport"><span>⌖</span>Transport</button>
+  <button data-page="settings"><span>⚙</span>Settings</button>
+ </nav>
+</aside>
+<main class="main">
+ <header class="topbar"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><span class="role">Administrator demo view</span><div class="avatar">A</div></div></header>
+ <div class="content">
+  <section class="section active" id="dashboard">
+   <div class="welcome"><div><h2>Welcome to your school dashboard</h2><p>Here is an overview of school activity and administration.</p></div><div class="date">Academic session: To be configured</div></div>
+   <div class="stats">
+    <div class="stat"><div class="stat-top">Total Students <div class="stat-icon">♟</div></div><strong>—</strong><small>Student records will appear here</small></div>
+    <div class="stat"><div class="stat-top">Teaching Staff <div class="stat-icon">♙</div></div><strong>—</strong><small>Staff records will appear here</small></div>
+    <div class="stat"><div class="stat-top">Today's Attendance <div class="stat-icon">✓</div></div><strong>—</strong><small>Attendance summary</small></div>
+    <div class="stat"><div class="stat-top">Fee Collection <div class="stat-icon">＄</div></div><strong>—</strong><small>Financial summary</small></div>
+   </div>
+   <div class="grid">
+    <div>
+     <div class="panel"><div class="panel-head"><h3>Quick actions</h3><small>Choose a module</small></div><div class="quick">
+      <button data-go="students"><b>＋</b>Add student</button><button data-go="teachers"><b>＋</b>Add teacher</button><button data-go="attendance"><b>✓</b>Mark attendance</button><button data-go="exams"><b>✎</b>Create exam</button><button data-go="certificates"><b>▣</b>Issue certificate</button><button data-go="fees"><b>＄</b>Record fee</button>
+     </div></div>
+     <div class="panel"><div class="panel-head"><h3>Recent student records</h3><small>Sample layout</small></div><div class="empty">No student records yet. Add students after the secure database and user accounts are configured.</div></div>
+    </div>
+    <div>
+     <div class="panel"><div class="panel-head"><h3>School activity</h3><small>Demo preview</small></div>
+      <div class="activity"><div class="dot"></div><div>Management dashboard created<small>System setup stage</small></div></div>
+      <div class="activity"><div class="dot"></div><div>Student information module planned<small>Awaiting database connection</small></div></div>
+      <div class="activity"><div class="dot"></div><div>Exams and certificates modules planned<small>Awaiting development</small></div></div>
+      <div class="notice"><b>Important:</b> This is a visual prototype. It does not yet save student data, process fees, run exams, log users in, or issue real certificates.</div>
+     </div>
+     <div class="panel"><div class="panel-head"><h3>Academic levels</h3></div><p style="font-size:13px;color:#6d7b8d;line-height:1.8;margin:0">Nursery · Prep · Primary · Middle · Secondary · Higher Secondary / Intermediate</p></div>
+    </div>
+   </div>
+  </section>
+  <section class="section" id="students">
+   <div class="panel">
+    <div class="panel-head"><h3>Student Management</h3><button id="showStudentForm" style="border:0;background:#245b91;color:white;border-radius:8px;padding:10px 14px;cursor:pointer">＋ Add Student</button></div>
+    <div id="studentFormWrap" style="display:none;background:#f7f9fc;border:1px solid #e5eaf0;border-radius:10px;padding:16px;margin-bottom:18px">
+     <h3 style="margin-bottom:14px">New Student Admission</h3>
+     <form id="studentForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+      <label style="font-size:12px;color:#586779">Student full name<input name="name" required placeholder="Enter student name" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+      <label style="font-size:12px;color:#586779">Admission number<input name="admission" required placeholder="e.g. STU-001" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+      <label style="font-size:12px;color:#586779">Class<select name="className" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select class</option><option>Nursery</option><option>Prep</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>First Year</option><option>Second Year</option></select></label>
+      <label style="font-size:12px;color:#586779">Parent / Guardian<input name="guardian" required placeholder="Guardian name" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+      <label style="font-size:12px;color:#586779">Contact number<input name="phone" placeholder="Phone number" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+      <div style="display:flex;align-items:end;gap:8px"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Save Student</button><button type="button" id="cancelStudentForm" style="border:1px solid #d9e0e8;background:white;border-radius:7px;padding:10px 14px;cursor:pointer">Cancel</button></div>
+     </form>
+    </div>
+    <div id="studentStatusSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:4px 0 16px"><div class="stat"><div class="stat-top">Pending confirmation</div><strong id="pendingCount">0</strong></div><div class="stat"><div class="stat-top">Active / Confirmed</div><strong id="activeCount">0</strong></div><div class="stat"><div class="stat-top">Withdrawn</div><strong id="withdrawnCount">0</strong></div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><input id="studentSearch" placeholder="Search by name, admission no. or class..." style="width:min(100%,420px);padding:10px 12px;border:1px solid #d9e0e8;border-radius:8px"><select id="studentStatusFilter" style="padding:10px 12px;border:1px solid #d9e0e8;border-radius:8px"><option value="all">All statuses</option><option value="Pending">Pending confirmation</option><option value="Active">Active / Confirmed</option><option value="Withdrawn">Withdrawn</option></select><span id="studentCount" style="font-size:12px;color:#6d7b8d">0 students</span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Admission No.</th><th>Student Name</th><th>Class</th><th>Parent / Guardian</th><th>Contact</th><th>Status & Dates</th><th>Actions</th></tr></thead><tbody id="studentRows"><tr><td colspan="7" style="text-align:center;color:#8290a0;padding:22px">No student records yet. Select “Add Student” to enter a demo record.</td></tr></tbody></table></div>
+    <div class="notice"><b>Prototype storage:</b> Student entries are saved only in this browser on this device. Do not enter real or sensitive student information until secure accounts, permissions and a protected database are connected.</div>
+   </div>
+  </section>
+  <section class="section" id="teachers"><div class="panel"><h3>Teachers & Staff</h3><p class="empty">Staff profiles, subjects, roles, attendance, payroll and leave management will be built here.</p></div></section>
+  <section class="section" id="attendance"><div class="panel"><h3>Attendance</h3><p class="empty">Daily student and staff attendance, absence alerts and monthly attendance reports will be built here.</p></div></section>
+  <section class="section" id="classes"><div class="panel"><h3>Classes & Subjects</h3><p class="empty">Manage Nursery to Intermediate classes, sections, subjects, academic sessions and class teachers.</p></div></section>
+  <section class="section" id="exams"><div class="panel"><h3>Exams & Online Tests</h3><p class="empty">Create exam schedules, question banks, timed online tests, automatic marking and teacher-graded questions.</p></div></section>
+  <section class="section" id="results"><div class="panel"><h3>Results & Report Cards</h3><p class="empty">Enter marks, calculate grades, publish results and generate printable report cards.</p></div></section>
+  <section class="section" id="certificates"><div class="panel"><h3>Certificates</h3><p class="empty">Generate and print school-leaving, character, transfer, achievement and course certificates with verification numbers.</p></div></section>
+  <section class="section" id="fees"><div class="panel"><h3>Fees & Accounts</h3><p class="empty">Fee structures, invoices, receipts, dues, concessions, expense records and financial reports.</p></div></section>
+  <section class="section" id="timetable"><div class="panel"><h3>Timetable</h3><p class="empty">Class timetables, teacher schedules, periods, rooms and exam timetables.</p></div></section>
+  <section class="section" id="library"><div class="panel"><h3>Library</h3><p class="empty">Book catalogue, issue and return records, due dates and library reports.</p></div></section>
+  <section class="section" id="transport"><div class="panel"><h3>Transport</h3><p class="empty">Routes, vehicles, drivers, student allocations and transport fee records.</p></div></section>
+  <section class="section" id="settings"><div class="panel"><h3>System Settings</h3><p class="empty">School identity, academic sessions, grading rules, user roles, permissions, backups and system preferences.</p></div></section>
+ </div>
+</main>
+</div>
+<script>
+const buttons=[...document.querySelectorAll('[data-page]')];
+function showPage(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));buttons.forEach(b=>b.classList.toggle('active',b.dataset.page===id));const b=buttons.find(x=>x.dataset.page===id);document.getElementById('pageTitle').textContent=b?b.textContent.trim().replace(/^[^\w]+/,''):'Dashboard';}
+buttons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+
+const studentFormWrap=document.getElementById('studentFormWrap');
+const studentForm=document.getElementById('studentForm');
+const studentRows=document.getElementById('studentRows');
+const studentSearch=document.getElementById('studentSearch');
+const studentCount=document.getElementById('studentCount');
+let students=[];
+try{students=JSON.parse(localStorage.getItem('schoolDemoStudents')||'[]').map(st=>({...st,status:st.status||'Pending',confirmationDate:st.confirmationDate||'',withdrawalDate:st.withdrawalDate||'',withdrawalReason:st.withdrawalReason||''}))}catch(e){students=[]}
+const statusFilter=document.getElementById('studentStatusFilter');
+const today=()=>new Date().toISOString().slice(0,10);
+const actionStyle='border:0;border-radius:6px;padding:7px 9px;cursor:pointer;font-size:11px;font-weight:700;margin:2px;';
+function renderStudents(){
+ const q=(studentSearch.value||'').toLowerCase(), filter=statusFilter.value;
+ const shown=students.filter(st=>[st.name,st.admission,st.className,st.guardian,st.phone,st.withdrawalReason].join(' ').toLowerCase().includes(q)&&(filter==='all'||st.status===filter));
+ const count=status=>students.filter(st=>st.status===status).length;
+ document.getElementById('pendingCount').textContent=count('Pending');document.getElementById('activeCount').textContent=count('Active');document.getElementById('withdrawnCount').textContent=count('Withdrawn');
+ studentCount.textContent=shown.length+' shown · '+students.length+' total';
+ if(!shown.length){studentRows.innerHTML='<tr><td colspan="7" style="text-align:center;color:#8290a0;padding:22px">'+(students.length?'No matching students found.':'No student records yet.')+'</td></tr>';return}
+ studentRows.innerHTML=shown.map(st=>{
+  const badge=st.status==='Active'?'#e8f6ee;color:#187344':st.status==='Withdrawn'?'#fff0ed;color:#a33':'#fff6df;color:#8b6412';
+  const dateInfo=st.status==='Active'?'Confirmed: '+(st.confirmationDate||'—'):st.status==='Withdrawn'?'Withdrawn: '+(st.withdrawalDate||'—')+(st.withdrawalReason?' · '+st.withdrawalReason:''):'Awaiting confirmation';
+  let actions=st.status==='Pending'?'<button data-confirm="'+escapeText(st.id)+'" style="'+actionStyle+'background:#e8f6ee;color:#187344">Confirm</button> <button data-withdraw="'+escapeText(st.id)+'" style="'+actionStyle+'background:#fff0ed;color:#a33">Withdraw</button>':st.status==='Active'?'<button data-withdraw="'+escapeText(st.id)+'" style="'+actionStyle+'background:#fff0ed;color:#a33">Withdraw</button>':'<button data-reactivate="'+escapeText(st.id)+'" style="'+actionStyle+'background:#e8f0ff;color:#245b91">Reactivate</button>';
+  return '<tr><td>'+escapeText(st.admission)+'</td><td>'+escapeText(st.name)+'</td><td>'+escapeText(st.className)+'</td><td>'+escapeText(st.guardian)+'</td><td>'+escapeText(st.phone||'—')+'</td><td><span style="display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:700;'+badge+'">'+escapeText(st.status)+'</span><div style="font-size:11px;color:#6d7b8d;margin-top:5px;max-width:220px">'+escapeText(dateInfo)+'</div></td><td style="white-space:nowrap">'+actions+'</td></tr>';
+ }).join('');
+ studentRows.querySelectorAll('[data-confirm]').forEach(btn=>btn.addEventListener('click',()=>{const st=students.find(x=>x.id===btn.dataset.confirm);if(!st)return;const date=prompt('Enter admission confirmation date (YYYY-MM-DD):',today());if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Please use YYYY-MM-DD format.');return}st.status='Active';st.confirmationDate=date;st.withdrawalDate='';st.withdrawalReason='';saveStudents()}));
+ studentRows.querySelectorAll('[data-withdraw]').forEach(btn=>btn.addEventListener('click',()=>{const st=students.find(x=>x.id===btn.dataset.withdraw);if(!st)return;const date=prompt('Enter withdrawal date (YYYY-MM-DD):',today());if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Please use YYYY-MM-DD format.');return}const reason=prompt('Enter reason for withdrawal:');if(reason===null)return;if(!reason.trim()){alert('A withdrawal reason is required.');return}st.status='Withdrawn';st.withdrawalDate=date;st.withdrawalReason=reason.trim();saveStudents()}));
+ studentRows.querySelectorAll('[data-reactivate]').forEach(btn=>btn.addEventListener('click',()=>{const st=students.find(x=>x.id===btn.dataset.reactivate);if(!st)return;if(!confirm('Reactivate this student? The previous withdrawal details will be cleared.'))return;st.status='Active';st.confirmationDate=today();st.withdrawalDate='';st.withdrawalReason='';saveStudents()}));
+}
+function escapeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveStudents(){localStorage.setItem('schoolDemoStudents',JSON.stringify(students));renderStudents()}
+document.getElementById('showStudentForm').addEventListener('click',()=>{studentFormWrap.style.display='block'});
+document.getElementById('cancelStudentForm').addEventListener('click',()=>{studentForm.reset();studentFormWrap.style.display='none'});
+studentForm.addEventListener('submit',e=>{
+ e.preventDefault();const d=Object.fromEntries(new FormData(studentForm).entries());
+ if(students.some(x=>x.admission.toLowerCase()===d.admission.trim().toLowerCase())){alert('That admission number is already in use.');return}
+ students.push({id:String(Date.now())+Math.random().toString(16).slice(2),name:d.name.trim(),admission:d.admission.trim(),className:d.className,guardian:d.guardian.trim(),phone:d.phone.trim(),status:'Pending',confirmationDate:'',withdrawalDate:'',withdrawalReason:''});
+ saveStudents();studentForm.reset();studentFormWrap.style.display='none';
+});
+studentSearch.addEventListener('input',renderStudents);statusFilter.addEventListener('change',renderStudents);
+renderStudents();
+</script>
+</body>
+</html>
