@@ -206,7 +206,47 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
  </div>
  <div class="notice"><b>Important demo limitation:</b> Exam, question and attempt data are saved only in this browser on this device. This is a practice preview, not a secure student examination portal. Students cannot log in from other devices yet, and these results are not official. Do not enter real student data until secure accounts and a protected database are connected.</div>
 </section>
-  <section class="section" id="results"><div class="panel"><h3>Results & Report Cards</h3><p class="empty">Enter marks, calculate grades, publish results and generate printable report cards.</p></div></section>
+  <section class="section" id="results">
+ <div class="welcome"><div><h2>Results & Report Cards</h2><p>Record subject marks, calculate grades and print student report cards.</p></div><div class="date">Academic results</div></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Mark entries</div><strong id="resultEntryTotal">0</strong><small>Subject results saved</small></div>
+  <div class="stat"><div class="stat-top">Students with results</div><strong id="resultStudentTotal">0</strong><small>Unique student records</small></div>
+  <div class="stat"><div class="stat-top">Passed subjects</div><strong id="resultPassTotal">0</strong><small>Based on entered pass marks</small></div>
+  <div class="stat"><div class="stat-top">Failed subjects</div><strong id="resultFailTotal">0</strong><small>Based on entered pass marks</small></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Enter / Update Subject Marks</h3><span class="muted">One entry per student, exam and subject</span></div>
+  <form id="resultForm" class="form-grid">
+   <label>Student<select id="resultStudent" required><option value="">Select active student</option></select></label>
+   <label>Exam / Assessment<select id="resultExam" required><option value="">Select student first</option></select></label>
+   <label>Subject<select id="resultSubject" required><option value="">Select exam first</option></select></label>
+   <label>Marks obtained<input id="resultMarks" type="number" min="0" step="0.5" required placeholder="e.g. 78"></label>
+   <label>Maximum marks<input id="resultMaximum" type="number" min="1" step="0.5" required value="100"></label>
+   <label>Passing marks<input id="resultPassing" type="number" min="0" step="0.5" required value="40"></label>
+   <div style="align-self:end"><button class="primary" type="submit">Save Marks</button></div>
+  </form>
+  <div class="notice">Grade calculation: A+ (90%+), A (80–89%), B (70–79%), C (60–69%), D (50–59%), E (40–49%), F (below 40%). The subject is marked Pass/Fail using the passing marks entered above.</div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Saved Subject Results</h3><span id="resultRowsCount" class="muted">0 entries</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Exam</th><th>Subject</th><th>Marks</th><th>%</th><th>Grade</th><th>Status</th></tr></thead><tbody id="resultRows"><tr><td colspan="9" class="empty">No marks entered yet.</td></tr></tbody></table></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Generate Individual Report Card</h3><span class="muted">Preview and print</span></div>
+  <form id="reportCardForm" class="form-grid">
+   <label>Student<select id="reportStudent" required><option value="">Select student</option></select></label>
+   <label>Exam / Assessment<select id="reportExam" required><option value="">Select student first</option></select></label>
+   <div style="align-self:end"><button class="primary" type="submit">Generate Report Card</button></div>
+  </form>
+  <div id="reportCardPreview" style="margin-top:16px"></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Class Result Summary</h3></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><select id="summaryClass" style="padding:10px;border:1px solid #d9e0e8;border-radius:8px"><option value="">All classes</option></select><select id="summaryExam" style="padding:10px;border:1px solid #d9e0e8;border-radius:8px"><option value="">All exams</option></select><button type="button" id="refreshResultSummary" class="primary">Update Summary</button></div>
+  <div class="table-wrap"><table><thead><tr><th>Student</th><th>Class</th><th>Subjects recorded</th><th>Total obtained</th><th>Total possible</th><th>Percentage</th><th>Overall status</th></tr></thead><tbody id="classResultRows"><tr><td colspan="7" class="empty">No result summary available.</td></tr></tbody></table></div>
+ </div>
+ <div class="notice"><b>Demo limitation:</b> Results are stored only in this browser on this device. These are not official records and are not shared with students or parents. Connect secure accounts and a protected database before using real student marks.</div>
+</section>
   <section class="section" id="certificates"><div class="panel"><h3>Certificates</h3><p class="empty">Generate and print school-leaving, character, transfer, achievement and course certificates with verification numbers.</p></div></section>
   <section class="section" id="fees"><div class="panel"><h3>Fees & Accounts</h3><p class="empty">Fee structures, invoices, receipts, dues, concessions, expense records and financial reports.</p></div></section>
   <section class="section" id="timetable"><div class="panel"><h3>Timetable</h3><p class="empty">Class timetables, teacher schedules, periods, rooms and exam timetables.</p></div></section>
@@ -425,6 +465,94 @@ document.getElementById('testAttemptForm').addEventListener('submit',e=>{
  form.innerHTML='';renderExams();
 });
 renderExams();
+
+
+/* Results and report cards: browser-only demo records */
+let schoolResults=[];
+try{schoolResults=JSON.parse(localStorage.getItem('schoolDemoResults')||'[]')}catch(e){schoolResults=[]}
+const resultStudent=document.getElementById('resultStudent'),resultExam=document.getElementById('resultExam'),resultSubject=document.getElementById('resultSubject');
+const reportStudent=document.getElementById('reportStudent'),reportExam=document.getElementById('reportExam');
+function resultGrade(p){return p>=90?'A+':p>=80?'A':p>=70?'B':p>=60?'C':p>=50?'D':p>=40?'E':'F'}
+function resultSave(){localStorage.setItem('schoolDemoResults',JSON.stringify(schoolResults));renderResults()}
+function studentClassExams(st){return schoolExams.filter(ex=>{const cl=schoolClasses.find(c=>c.id===ex.classId);return cl&&cl.level===st.className})}
+function fillResultExamSelect(studentSelect,examSelect){
+ const st=students.find(x=>x.id===studentSelect.value);
+ const current=examSelect.value;
+ const list=st?studentClassExams(st):[];
+ examSelect.innerHTML=list.length?'<option value="">Select exam / assessment</option>'+list.map(x=>'<option value="'+escapeText(x.id)+'">'+escapeText(x.title)+' — '+escapeText(x.date)+'</option>').join(''):'<option value="">No exam found for this student class</option>';
+ if(list.some(x=>x.id===current))examSelect.value=current;
+}
+function fillResultSubjects(){
+ const ex=schoolExams.find(x=>x.id===resultExam.value);
+ const subs=ex?schoolSubjects.filter(s=>s.classId===ex.classId):[];
+ resultSubject.innerHTML=subs.length?'<option value="">Select subject</option>'+subs.map(s=>'<option value="'+escapeText(s.id)+'">'+escapeText(s.name)+'</option>').join(''):'<option value="">No subjects set up for this class</option>';
+ if(ex){document.getElementById('resultMaximum').value=100;document.getElementById('resultPassing').value=40}
+}
+function renderResults(){
+ const active=students.filter(s=>s.status==='Active');
+ const options='<option value="">Select student</option>'+active.map(s=>'<option value="'+escapeText(s.id)+'">'+escapeText(s.name)+' ('+escapeText(s.admission)+') — '+escapeText(s.className)+'</option>').join('');
+ const a=resultStudent.value,b=reportStudent.value;
+ resultStudent.innerHTML=options;reportStudent.innerHTML=options;
+ if(active.some(s=>s.id===a))resultStudent.value=a;
+ if(active.some(s=>s.id===b))reportStudent.value=b;
+ fillResultExamSelect(resultStudent,resultExam);fillResultExamSelect(reportStudent,reportExam);fillResultSubjects();
+ document.getElementById('resultEntryTotal').textContent=schoolResults.length;
+ document.getElementById('resultStudentTotal').textContent=new Set(schoolResults.map(x=>x.studentId)).size;
+ document.getElementById('resultPassTotal').textContent=schoolResults.filter(x=>x.status==='Pass').length;
+ document.getElementById('resultFailTotal').textContent=schoolResults.filter(x=>x.status==='Fail').length;
+ document.getElementById('resultRowsCount').textContent=schoolResults.length+' entries';
+ const body=document.getElementById('resultRows');
+ body.innerHTML=schoolResults.length?schoolResults.slice().reverse().map(r=>{const st=students.find(x=>x.id===r.studentId);return '<tr><td>'+escapeText(st?st.name:'Student unavailable')+'</td><td>'+escapeText(st?st.admission:'—')+'</td><td>'+escapeText(st?st.className:'—')+'</td><td>'+escapeText(r.examTitle)+'</td><td>'+escapeText(r.subjectName)+'</td><td>'+r.marks+' / '+r.maximum+'</td><td>'+r.percent+'%</td><td>'+r.grade+'</td><td>'+r.status+'</td></tr>'}).join(''):'<tr><td colspan="9" class="empty">No marks entered yet.</td></tr>';
+ const classSel=document.getElementById('summaryClass'),examSel=document.getElementById('summaryExam'),cv=classSel.value,ev=examSel.value;
+ const classes=[...new Set(students.map(s=>s.className))].sort();
+ classSel.innerHTML='<option value="">All classes</option>'+classes.map(c=>'<option>'+escapeText(c)+'</option>').join('');
+ examSel.innerHTML='<option value="">All exams</option>'+schoolExams.map(x=>'<option value="'+escapeText(x.id)+'">'+escapeText(x.title)+'</option>').join('');
+ classSel.value=cv;examSel.value=ev;
+ renderClassResultSummary();
+}
+function renderClassResultSummary(){
+ const cls=document.getElementById('summaryClass').value,exId=document.getElementById('summaryExam').value;
+ const records=schoolResults.filter(r=>(!exId||r.examId===exId));
+ const listed=students.filter(s=>s.status==='Active'&&(!cls||s.className===cls));
+ const rows=[];
+ listed.forEach(st=>{
+  const rs=records.filter(r=>r.studentId===st.id);
+  if(!rs.length)return;
+  const obtained=rs.reduce((n,r)=>n+Number(r.marks),0),maximum=rs.reduce((n,r)=>n+Number(r.maximum),0),percent=maximum?Math.round(obtained/maximum*100):0;
+  rows.push('<tr><td>'+escapeText(st.name)+'</td><td>'+escapeText(st.className)+'</td><td>'+rs.length+'</td><td>'+obtained+'</td><td>'+maximum+'</td><td>'+percent+'%</td><td>'+(rs.every(r=>r.status==='Pass')?'Pass':'Needs improvement')+'</td></tr>');
+ });
+ document.getElementById('classResultRows').innerHTML=rows.length?rows.join(''):'<tr><td colspan="7" class="empty">No results match this class and exam selection.</td></tr>';
+}
+resultStudent.addEventListener('change',()=>fillResultExamSelect(resultStudent,resultExam));
+resultExam.addEventListener('change',fillResultSubjects);
+reportStudent.addEventListener('change',()=>fillResultExamSelect(reportStudent,reportExam));
+document.getElementById('resultForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const st=students.find(s=>s.id===resultStudent.value),ex=schoolExams.find(x=>x.id===resultExam.value),sub=schoolSubjects.find(x=>x.id===resultSubject.value);
+ const marks=Number(document.getElementById('resultMarks').value),maximum=Number(document.getElementById('resultMaximum').value),passing=Number(document.getElementById('resultPassing').value);
+ if(!st||!ex||!sub){alert('Select a student, matching exam and subject.');return}
+ if(!Number.isFinite(marks)||!Number.isFinite(maximum)||!Number.isFinite(passing)||maximum<=0||marks<0||marks>maximum||passing<0||passing>maximum){alert('Check the marks: obtained marks and passing marks must be within the maximum marks.');return}
+ const percent=Math.round(marks/maximum*100),grade=resultGrade(percent),status=marks>=passing?'Pass':'Fail';
+ const existing=schoolResults.find(r=>r.studentId===st.id&&r.examId===ex.id&&r.subjectId===sub.id);
+ const record={id:existing?existing.id:'res-'+Date.now()+'-'+Math.random().toString(16).slice(2),studentId:st.id,examId:ex.id,examTitle:ex.title,subjectId:sub.id,subjectName:sub.name,marks,maximum,passing,percent,grade,status};
+ if(existing)Object.assign(existing,record);else schoolResults.push(record);
+ resultSave();alert('Marks saved. '+st.name+': '+percent+'%, Grade '+grade+', '+status+'.');
+});
+document.getElementById('reportCardForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const st=students.find(s=>s.id===reportStudent.value),ex=schoolExams.find(x=>x.id===reportExam.value);
+ if(!st||!ex){alert('Select a student and exam.');return}
+ const rs=schoolResults.filter(r=>r.studentId===st.id&&r.examId===ex.id);
+ if(!rs.length){alert('No subject marks have been entered for this student and exam yet.');return}
+ const obtained=rs.reduce((n,r)=>n+Number(r.marks),0),maximum=rs.reduce((n,r)=>n+Number(r.maximum),0),percent=Math.round(obtained/maximum*100),overall=rs.every(r=>r.status==='Pass')?'PASS':'NEEDS IMPROVEMENT';
+ const rows=rs.map(r=>'<tr><td>'+escapeText(r.subjectName)+'</td><td>'+r.marks+'</td><td>'+r.maximum+'</td><td>'+r.percent+'%</td><td>'+r.grade+'</td><td>'+r.status+'</td></tr>').join('');
+ document.getElementById('reportCardPreview').innerHTML='<div id="printReportCard" style="border:2px solid #142b4a;border-radius:10px;padding:24px;background:white"><div style="text-align:center;border-bottom:2px solid #d7a943;padding-bottom:14px;margin-bottom:18px"><h2 style="margin:0;color:#142b4a">School Name</h2><p style="margin:6px 0 0;color:#6d7b8d">STUDENT REPORT CARD</p></div><h3 style="text-align:center">'+escapeText(ex.title)+'</h3><p><b>Student:</b> '+escapeText(st.name)+' &nbsp; <b>Admission No.:</b> '+escapeText(st.admission)+'<br><b>Class:</b> '+escapeText(st.className)+' &nbsp; <b>Academic session:</b> '+escapeText((schoolClasses.find(c=>c.id===ex.classId)||{}).session||'—')+'</p><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #ddd">Subject</th><th style="border:1px solid #ddd">Obtained</th><th style="border:1px solid #ddd">Maximum</th><th style="border:1px solid #ddd">Percent</th><th style="border:1px solid #ddd">Grade</th><th style="border:1px solid #ddd">Status</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th style="border:1px solid #ddd">Total</th><th style="border:1px solid #ddd">'+obtained+'</th><th style="border:1px solid #ddd">'+maximum+'</th><th style="border:1px solid #ddd">'+percent+'%</th><th style="border:1px solid #ddd">'+resultGrade(percent)+'</th><th style="border:1px solid #ddd">'+overall+'</th></tr></tfoot></table><div style="display:flex;justify-content:space-between;margin-top:45px"><span>Class Teacher</span><span>Principal</span></div><p style="text-align:center;margin-top:22px;color:#6d7b8d;font-size:11px">Demo report card — not an official school document.</p><button type="button" id="printReportButton" class="primary" style="margin-top:12px">Print Report Card</button></div>';
+ document.getElementById('printReportButton').addEventListener('click',()=>{const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the report card.');return}w.document.write('<!doctype html><html><head><title>Student Report Card</title><style>body{font-family:Arial;padding:28px;color:#1d2a3a}table{width:100%;border-collapse:collapse}th,td{padding:10px;border:1px solid #ddd;text-align:left}h2{color:#142b4a}@media print{button{display:none}}</style></head><body>'+document.getElementById('printReportCard').innerHTML.replace(/<button[\\s\\S]*?<\\/button>/,'')+'</body></html>');w.document.close();w.focus();w.print()});
+});
+document.getElementById('refreshResultSummary').addEventListener('click',renderClassResultSummary);
+document.getElementById('summaryClass').addEventListener('change',renderClassResultSummary);
+document.getElementById('summaryExam').addEventListener('change',renderClassResultSummary);
+renderResults();
 
 renderStudents();
 </script>
