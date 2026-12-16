@@ -343,7 +343,45 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
  </div>
  <div class="notice"><b>Prototype storage:</b> Timetable entries are saved only in this browser on this device. Check teacher and class availability manually; this demo does not yet provide shared multi-user scheduling or a secure central database.</div>
 </section>
-  <section class="section" id="library"><div class="panel"><h3>Library</h3><p class="empty">Book catalogue, issue and return records, due dates and library reports.</p></div></section>
+  <section class="section" id="library">
+ <div class="welcome"><div><h2>Library Management</h2><p>Maintain the book catalogue and manage book issues, returns and due dates.</p></div><div class="date">Library register</div></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Book titles</div><strong id="libTitles">0</strong><small>Different catalogue entries</small></div>
+  <div class="stat"><div class="stat-top">Total copies</div><strong id="libCopies">0</strong><small>Copies in the catalogue</small></div>
+  <div class="stat"><div class="stat-top">Available copies</div><strong id="libAvailable">0</strong><small>Ready to issue</small></div>
+  <div class="stat"><div class="stat-top">Currently issued</div><strong id="libIssued">0</strong><small>Books not yet returned</small></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Add a book to catalogue</h3><span class="muted">Enter book details and copy count</span></div>
+  <form id="libBookForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+   <label style="font-size:12px;color:#586779">Book title<input id="libTitle" required maxlength="120" placeholder="Book title" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Author<input id="libAuthor" maxlength="100" placeholder="Author name" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">ISBN / Book code<input id="libCode" maxlength="40" placeholder="Optional code" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Category<input id="libCategory" maxlength="60" placeholder="e.g. Science" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Number of copies<input id="libQty" type="number" min="1" max="500" value="1" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">＋ Add book</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Issue a book</h3><span class="muted">Only confirmed active students</span></div>
+  <form id="libIssueForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+   <label style="font-size:12px;color:#586779">Book<select id="libIssueBook" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select available book</option></select></label>
+   <label style="font-size:12px;color:#586779">Student<select id="libBorrower" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select active student</option></select></label>
+   <label style="font-size:12px;color:#586779">Issue date<input id="libIssueDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Due date<input id="libDueDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Issue book</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Book catalogue</h3><input id="libSearch" placeholder="Search title, author, code or category" style="max-width:290px;padding:9px;border:1px solid #d9e0e8;border-radius:8px"></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Title</th><th>Author</th><th>Code</th><th>Category</th><th>Total</th><th>Available</th></tr></thead><tbody id="libBookRows"><tr><td colspan="6" class="empty">No books added yet.</td></tr></tbody></table></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Issue & return register</h3><select id="libLoanFilter" style="padding:9px;border:1px solid #d9e0e8;border-radius:8px"><option value="all">All records</option><option value="issued">Currently issued</option><option value="overdue">Overdue</option><option value="returned">Returned</option></select></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Book</th><th>Student</th><th>Issue date</th><th>Due date</th><th>Return date</th><th>Status</th><th>Action</th></tr></thead><tbody id="libLoanRows"><tr><td colspan="7" class="empty">No issue records yet.</td></tr></tbody></table></div>
+ </div>
+ <div class="notice"><b>Prototype storage:</b> Book and loan records are saved only in this browser on this device. This is not a shared library database; do not rely on it as the school's official inventory until secure accounts, central storage and backups are added.</div>
+</section>
   <section class="section" id="transport"><div class="panel"><h3>Transport</h3><p class="empty">Routes, vehicles, drivers, student allocations and transport fee records.</p></div></section>
   <section class="section" id="settings"><div class="panel"><h3>System Settings</h3><p class="empty">School identity, academic sessions, grading rules, user roles, permissions, backups and system preferences.</p></div></section>
  </div>
@@ -793,6 +831,63 @@ document.getElementById('printTimetable').addEventListener('click',()=>{
  w.document.write('<html><head><title>School Timetable</title><style>body{font-family:Arial;padding:24px}h2{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:9px;text-align:left}th{background:#eee}</style></head><body><h2>School Weekly Timetable</h2><table><thead><tr><th>Day</th><th>Time</th><th>Class / Section</th><th>Subject</th><th>Teacher</th><th>Room</th></tr></thead><tbody>'+rows.replace(/<td><button[\s\S]*?<\/button><\/td>/g,'')+'</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();
 });
 populateTimetableClasses();renderTimetable();
+
+ 
+// Library catalogue, issue and return register (browser-only prototype)
+let libraryBooks=[],libraryLoans=[];
+try{libraryBooks=JSON.parse(localStorage.getItem('schoolDemoLibraryBooks')||'[]')}catch(e){libraryBooks=[]}
+try{libraryLoans=JSON.parse(localStorage.getItem('schoolDemoLibraryLoans')||'[]')}catch(e){libraryLoans=[]}
+const libBookForm=document.getElementById('libBookForm'),libIssueForm=document.getElementById('libIssueForm');
+const libIssueBook=document.getElementById('libIssueBook'),libBorrower=document.getElementById('libBorrower');
+const libToday=()=>new Date().toISOString().slice(0,10);
+function libAvailable(bookId){const b=libraryBooks.find(x=>x.id===bookId);return b?Math.max(0,Number(b.quantity)-libraryLoans.filter(x=>x.bookId===bookId&&!x.returnDate).length):0}
+function saveLibrary(){localStorage.setItem('schoolDemoLibraryBooks',JSON.stringify(libraryBooks));localStorage.setItem('schoolDemoLibraryLoans',JSON.stringify(libraryLoans));renderLibrary()}
+function populateLibraryForms(){
+ libIssueBook.innerHTML='<option value="">Select available book</option>'+libraryBooks.filter(b=>libAvailable(b.id)>0).map(b=>'<option value="'+escapeText(b.id)+'">'+escapeText(b.title)+' ('+libAvailable(b.id)+' available)</option>').join('');
+ libBorrower.innerHTML='<option value="">Select active student</option>'+students.filter(st=>st.status==='Active').map(st=>'<option value="'+escapeText(st.id)+'">'+escapeText(st.name)+' — '+escapeText(st.admission)+'</option>').join('');
+}
+function renderLibrary(){
+ const issued=libraryLoans.filter(x=>!x.returnDate);
+ document.getElementById('libTitles').textContent=libraryBooks.length;
+ document.getElementById('libCopies').textContent=libraryBooks.reduce((n,b)=>n+Number(b.quantity||0),0);
+ document.getElementById('libAvailable').textContent=libraryBooks.reduce((n,b)=>n+libAvailable(b.id),0);
+ document.getElementById('libIssued').textContent=issued.length;
+ const q=document.getElementById('libSearch').value.trim().toLowerCase();
+ const books=libraryBooks.filter(b=>[b.title,b.author,b.code,b.category].join(' ').toLowerCase().includes(q));
+ document.getElementById('libBookRows').innerHTML=books.length?books.map(b=>'<tr><td>'+escapeText(b.title)+'</td><td>'+escapeText(b.author||'—')+'</td><td>'+escapeText(b.code||'—')+'</td><td>'+escapeText(b.category||'—')+'</td><td>'+Number(b.quantity)+'</td><td>'+libAvailable(b.id)+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No books match your search.</td></tr>';
+ const filter=document.getElementById('libLoanFilter').value,today=libToday();
+ const loans=libraryLoans.filter(x=>{const overdue=!x.returnDate&&x.dueDate<today;return filter==='all'||(filter==='issued'&&!x.returnDate)||(filter==='overdue'&&overdue)||(filter==='returned'&&!!x.returnDate)}).sort((a,b)=>b.issueDate.localeCompare(a.issueDate));
+ document.getElementById('libLoanRows').innerHTML=loans.length?loans.map(x=>{const b=libraryBooks.find(z=>z.id===x.bookId),st=students.find(z=>z.id===x.studentId),overdue=!x.returnDate&&x.dueDate<today;return '<tr><td>'+escapeText(b?b.title:'Book unavailable')+'</td><td>'+escapeText(st?st.name:x.studentName||'Student unavailable')+'</td><td>'+escapeText(x.issueDate)+'</td><td>'+escapeText(x.dueDate)+'</td><td>'+escapeText(x.returnDate||'—')+'</td><td>'+ (x.returnDate?'<span style="color:#16734a">Returned</span>':overdue?'<span style="color:#b42318">Overdue</span>':'Issued')+'</td><td>'+(!x.returnDate?'<button data-lib-return="'+escapeText(x.id)+'" style="border:0;background:#eaf4ee;color:#17633e;border-radius:6px;padding:7px 9px;cursor:pointer">Mark returned</button>':'—')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="empty">No records for this filter.</td></tr>';
+ populateLibraryForms();
+}
+libBookForm.addEventListener('submit',e=>{
+ e.preventDefault();const title=document.getElementById('libTitle').value.trim(),author=document.getElementById('libAuthor').value.trim(),code=document.getElementById('libCode').value.trim(),category=document.getElementById('libCategory').value.trim(),quantity=Number(document.getElementById('libQty').value);
+ if(!title||!Number.isInteger(quantity)||quantity<1||quantity>500){alert('Enter a book title and a valid copy count.');return}
+ if(code&&libraryBooks.some(b=>b.code&&b.code.toLowerCase()===code.toLowerCase())){alert('That ISBN / book code is already in the catalogue.');return}
+ libraryBooks.push({id:'book-'+Date.now()+'-'+Math.random().toString(16).slice(2),title,author,code,category,quantity});
+ localStorage.setItem('schoolDemoLibraryBooks',JSON.stringify(libraryBooks));libBookForm.reset();document.getElementById('libQty').value=1;renderLibrary();
+});
+libIssueForm.addEventListener('submit',e=>{
+ e.preventDefault();const bookId=libIssueBook.value,studentId=libBorrower.value,issueDate=document.getElementById('libIssueDate').value,dueDate=document.getElementById('libDueDate').value;
+ const st=students.find(x=>x.id===studentId);
+ if(!st||st.status!=='Active'){alert('Only an active confirmed student can borrow a book.');return}
+ if(!bookId||libAvailable(bookId)<1){alert('Please select a book with an available copy.');return}
+ if(!issueDate||!dueDate||dueDate<issueDate){alert('Due date must be on or after the issue date.');return}
+ libraryLoans.push({id:'loan-'+Date.now()+'-'+Math.random().toString(16).slice(2),bookId,studentId,studentName:st.name,issueDate,dueDate,returnDate:''});
+ localStorage.setItem('schoolDemoLibraryLoans',JSON.stringify(libraryLoans));libIssueForm.reset();document.getElementById('libIssueDate').value=libToday();renderLibrary();
+});
+document.getElementById('libBookRows').addEventListener('click',()=>{});
+document.getElementById('libSearch').addEventListener('input',renderLibrary);
+document.getElementById('libLoanFilter').addEventListener('change',renderLibrary);
+document.getElementById('libLoanRows').addEventListener('click',e=>{
+ const b=e.target.closest('[data-lib-return]');if(!b)return;
+ const loan=libraryLoans.find(x=>x.id===b.dataset.libReturn);if(!loan||loan.returnDate)return;
+ if(!confirm('Mark this book as returned today?'))return;
+ loan.returnDate=libToday();localStorage.setItem('schoolDemoLibraryLoans',JSON.stringify(libraryLoans));renderLibrary();
+});
+document.getElementById('libIssueDate').value=libToday();
+document.getElementById('libDueDate').value=new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+renderLibrary();
 
 renderStudents();
 // Fresh deployment trigger: corrected report-card script and navigation handlers.
