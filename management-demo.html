@@ -43,7 +43,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}.defaulter-grid{min-wid
   <button data-page="teachers"><span>♙</span>Teachers & Staff</button>
   <button data-page="attendance"><span>✓</span>Attendance</button>
   <button data-page="classes"><span>▤</span>Classes & Subjects</button>
-  <button data-page="exams"><span>✎</span>Exams & Online Tests</button>
+  <button data-page="exams" data-title="Exams"><span>✎</span>Exams</button>
+  <button data-page="online-tests" data-title="Online Tests"><span>▣</span>Online Tests</button>
   <button data-page="results"><span>▧</span>Results & Report Cards</button>
   <button data-page="certificates"><span>▣</span>Certificates</button>
   <div class="nav-group"><div class="nav-parent"><button data-page="fees" data-title="Fees Overview"><span>＄</span>Fees</button><button class="nav-toggle" id="feesNavToggle" aria-label="Expand Fees menu" aria-expanded="false">+</button></div><div class="nav-submenu" id="feesSubmenu" hidden>
@@ -185,28 +186,28 @@ table{width:100%;border-collapse:collapse;font-size:13px}.defaulter-grid{min-wid
  <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h3>Subject List</h3><span id="subjectCount" class="muted">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Class / Section</th><th>Subject</th><th>Code</th><th>Weekly Periods</th></tr></thead><tbody id="subjectRows"><tr><td colspan="4" class="empty">No subjects added yet.</td></tr></tbody></table></div></div>
  <p class="empty" style="margin-top:14px">Demo notice: these entries are saved in this browser only. Do not use this prototype for official school records until secure user accounts and a protected database are connected.</p>
 </section>
-  <section class="section" id="exams">
- <div class="welcome"><div><h2>Exams & Online Tests</h2><p>Create exam schedules and build multiple-choice online tests with automatic marking.</p></div><div class="date">Exam management</div></div>
- <div class="stats">
+<section class="section" id="exams"><div class="welcome"><div><h2>Exams</h2><p>Schedule and manage written and practical examinations.</p></div><div class="date">Exam management</div></div> <div class="stats">
   <div class="stat"><div class="stat-top">Exams / Tests</div><strong id="examTotal">0</strong><small>Created assessment records</small></div>
   <div class="stat"><div class="stat-top">Questions</div><strong id="questionTotal">0</strong><small>Questions in the bank</small></div>
   <div class="stat"><div class="stat-top">Total attempts</div><strong id="attemptTotal">0</strong><small>Demo test submissions</small></div>
  </div>
  <div class="panel">
-  <div class="panel-head"><h3>Create Exam / Online Test</h3><span class="muted">Set dates and marks</span></div>
+  <div class="panel-head"><h3>Create Exam</h3><span class="muted">Set dates and marks</span></div>
   <form id="examForm" class="form-grid">
-   <label>Exam / Test title<input id="examTitle" required placeholder="e.g. Mid-Term Mathematics"></label>
+   <label>Exam title<input id="examTitle" required placeholder="e.g. Mid-Term Mathematics"></label>
    <label>Class / Section<select id="examClass" required><option value="">Select class section</option></select></label>
-   <label>Assessment type<select id="examType"><option>Written Exam</option><option>Online MCQ Test</option><option>Quiz</option><option>Practical</option></select></label>
+   <label>Assessment type<select id="examType"><option>Written Exam</option><option>Practical</option></select></label>
    <label>Exam date<input id="examDate" type="date" required></label>
    <label>Total marks<input id="examMarks" type="number" min="1" max="1000" required value="100"></label>
    <label>Passing marks<input id="examPass" type="number" min="0" max="1000" required value="40"></label>
    <div style="align-self:end"><button class="primary" type="submit">Create Exam</button></div>
   </form>
  </div>
- <div class="panel">
+<div class="panel"><div class="panel-head"><h3>Exam Schedule</h3><span id="examCount" class="muted">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Class / Section</th><th>Type</th><th>Date</th><th>Marks</th><th>Actions</th></tr></thead><tbody id="examRows"><tr><td colspan="6" class="empty">No exams scheduled yet.</td></tr></tbody></table></div></div> <div class="notice"><b>Important demo limitation:</b> Exam, question and attempt data are saved only in this browser on this device. This is a practice preview, not a secure student examination portal. Students cannot log in from other devices yet, and these results are not official. Do not enter real student data until secure accounts and a protected database are connected.</div>
+</section>
+<section class="section" id="online-tests"><div class="welcome"><div><h2>Online Tests</h2><p>Create MCQ tests, manage questions, and review student attempts.</p></div><div class="date">Online assessment</div></div><div class="panel"><div class="panel-head"><h3>Create Online Test</h3><span class="muted">Set class, date and marks</span></div><form id="onlineTestCreateForm" class="form-grid"><label>Test title<input id="onlineTestTitle" required placeholder="e.g. Mathematics Chapter 1 Test"></label><label>Class / Section<select id="onlineTestClass" required><option value="">Select class section</option></select></label><label>Test type<select id="onlineTestType"><option>Online MCQ Test</option><option>Quiz</option></select></label><label>Test date<input id="onlineTestDate" type="date" required></label><label>Total marks<input id="onlineTestMarks" type="number" min="1" max="1000" required value="20"></label><label>Passing marks<input id="onlineTestPass" type="number" min="0" max="1000" required value="8"></label><div style="align-self:end"><button class="primary" type="submit">Create Online Test</button></div></form></div> <div class="panel">
   <div class="panel-head"><h3>Exam Schedule & Test List</h3><span id="examCount" class="muted">0 records</span></div>
-  <div class="table-wrap"><table><thead><tr><th>Title</th><th>Class / Section</th><th>Type</th><th>Date</th><th>Marks</th><th>Questions</th><th>Actions</th></tr></thead><tbody id="examRows"><tr><td colspan="7" class="empty">No exams or tests created yet.</td></tr></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Title</th><th>Class / Section</th><th>Type</th><th>Date</th><th>Marks</th><th>Questions</th><th>Actions</th></tr></thead><tbody id="examRows"><tr><td colspan="6" class="empty">No exams scheduled yet.</td></tr></tbody></table></div>
  </div>
  <div class="panel">
   <div class="panel-head"><h3>Question Bank</h3><span class="muted">MCQ questions for online tests</span></div>
@@ -677,13 +678,15 @@ function renderExams(){
  document.getElementById('questionTotal').textContent=schoolQuestions.length;
  document.getElementById('attemptTotal').textContent=schoolAttempts.length;
  document.getElementById('examCount').textContent=schoolExams.length+' records';
+ const onlineClass=document.getElementById('onlineTestClass');if(onlineClass)onlineClass.innerHTML=schoolClasses.length?'<option value="">Select class section</option>'+schoolClasses.map(x=>'<option value="'+escapeText(x.id)+'">'+escapeText(classLabel(x))+'</option>').join(''):'<option value="">Add a class section first</option>';
  examClass.innerHTML=schoolClasses.length?'<option value="">Select class section</option>'+schoolClasses.map(x=>'<option value="'+escapeText(x.id)+'">'+escapeText(classLabel(x))+'</option>').join(''):'<option value="">Add a class section first</option>';
  const online=schoolExams.filter(x=>x.type==='Online MCQ Test'||x.type==='Quiz');
  const options='<option value="">Choose a test</option>'+online.map(x=>'<option value="'+escapeText(x.id)+'">'+escapeText(x.title)+' — '+escapeText(examClassName(x.classId))+'</option>').join('');
  questionExam.innerHTML=online.length?options:'<option value="">Create an online test first</option>';
  attemptExam.innerHTML=online.length?options:'<option value="">Create an online test first</option>';
  const body=document.getElementById('examRows');
- body.innerHTML=schoolExams.length?schoolExams.map(x=>'<tr><td>'+escapeText(x.title)+'</td><td>'+escapeText(examClassName(x.classId))+'</td><td>'+escapeText(x.type)+'</td><td>'+escapeText(x.date)+'</td><td>'+x.passMarks+' / '+x.totalMarks+'</td><td>'+schoolQuestions.filter(q=>q.examId===x.id).length+'</td><td><button type="button" data-delete-exam="'+escapeText(x.id)+'" style="border:0;border-radius:6px;padding:7px 9px;background:#fff0ed;color:#a33;cursor:pointer">Remove</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No exams or tests created yet.</td></tr>';
+ const writtenExams=schoolExams.filter(x=>x.type!=='Online MCQ Test'&&x.type!=='Quiz');document.getElementById('examCount').textContent=writtenExams.length+' records';
+ body.innerHTML=writtenExams.length?writtenExams.map(x=>'<tr><td>'+escapeText(x.title)+'</td><td>'+escapeText(examClassName(x.classId))+'</td><td>'+escapeText(x.type)+'</td><td>'+escapeText(x.date)+'</td><td>'+x.passMarks+' / '+x.totalMarks+'</td><td><button type="button" data-delete-exam="'+escapeText(x.id)+'" style="border:0;border-radius:6px;padding:7px 9px;background:#fff0ed;color:#a33;cursor:pointer">Remove</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No exams or tests created yet.</td></tr>';
  const qb=document.getElementById('questionRows');
  qb.innerHTML=schoolQuestions.length?schoolQuestions.map(q=>{const ex=schoolExams.find(x=>x.id===q.examId);return '<tr><td>'+escapeText(ex?ex.title:'Test unavailable')+'</td><td>'+escapeText(q.text)+'</td><td>A. '+escapeText(q.options.A)+'<br>B. '+escapeText(q.options.B)+'<br>C. '+escapeText(q.options.C)+'<br>D. '+escapeText(q.options.D)+'</td><td>Option '+escapeText(q.correct)+'</td><td>'+q.marks+'</td></tr>'}).join(''):'<tr><td colspan="5" class="empty">No questions added yet.</td></tr>';
  const ab=document.getElementById('attemptRows');
@@ -698,6 +701,8 @@ examForm.addEventListener('submit',e=>{
  schoolExams.push({id:'exam-'+Date.now()+'-'+Math.random().toString(16).slice(2),title,classId,type,date,totalMarks,passMarks});
  localStorage.setItem('schoolDemoExams',JSON.stringify(schoolExams));examForm.reset();document.getElementById('examMarks').value=100;document.getElementById('examPass').value=40;renderExams();
 });
+
+document.getElementById('onlineTestCreateForm').addEventListener('submit',e=>{e.preventDefault();const title=document.getElementById('onlineTestTitle').value.trim(),classId=document.getElementById('onlineTestClass').value,type=document.getElementById('onlineTestType').value,date=document.getElementById('onlineTestDate').value,totalMarks=Number(document.getElementById('onlineTestMarks').value),passMarks=Number(document.getElementById('onlineTestPass').value);if(!classId){alert('Please create and select a class section first.');return}if(passMarks>totalMarks){alert('Passing marks cannot exceed total marks.');return}if(schoolExams.some(x=>x.title.toLowerCase()===title.toLowerCase()&&x.classId===classId&&x.date===date)){alert('A test with this title, class and date already exists.');return}schoolExams.push({id:'exam-'+Date.now()+'-'+Math.random().toString(16).slice(2),title,classId,type,date,totalMarks,passMarks});localStorage.setItem('schoolDemoExams',JSON.stringify(schoolExams));e.target.reset();document.getElementById('onlineTestMarks').value=20;document.getElementById('onlineTestPass').value=8;renderExams()});
 questionForm.addEventListener('submit',e=>{
  e.preventDefault();const examId=questionExam.value,ex=schoolExams.find(x=>x.id===examId),textQ=document.getElementById('questionText').value.trim(),marks=Number(document.getElementById('questionMarks').value);
  if(!ex){alert('Select an online test.');return}
