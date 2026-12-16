@@ -112,7 +112,32 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
 <div style="overflow-x:auto"><table><thead><tr><th>Employee ID</th><th>Name</th><th>Role</th><th>Qualification</th><th>Class / Subject</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody id="employeeRows"><tr><td colspan="8" style="text-align:center;color:#8290a0;padding:22px">No employee profiles yet. Select “Add Employee” to begin.</td></tr></tbody></table></div>
 <div class="notice"><b>Prototype storage:</b> Employee profiles are stored only in this browser on this device. Do not enter real staff personal or payroll information until secure accounts and a protected database are connected. Attendance, leave and payroll screens will be added as separate modules.</div>
 </div></section>
-  <section class="section" id="attendance"><div class="panel"><h3>Attendance</h3><p class="empty">Daily student and staff attendance, absence alerts and monthly attendance reports will be built here.</p></div></section>
+  <section class="section" id="attendance">
+<div class="panel">
+<div class="panel-head"><h3>Staff Attendance Register</h3><span id="staffAttendanceDateLabel" style="font-size:12px;color:#6d7b8d">Daily register</span></div>
+<div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:16px">
+<label style="font-size:12px;color:#586779">Attendance date<input id="staffAttendanceDate" type="date" style="display:block;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:8px"></label>
+<button id="loadStaffAttendance" style="border:0;background:#245b91;color:white;border-radius:8px;padding:11px 15px;cursor:pointer">Load register</button>
+<button id="saveStaffAttendance" style="border:0;background:#187344;color:white;border-radius:8px;padding:11px 15px;cursor:pointer">Save attendance</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:16px">
+<div class="stat"><div class="stat-top">Present</div><strong id="attPresent">0</strong></div><div class="stat"><div class="stat-top">Absent</div><strong id="attAbsent">0</strong></div><div class="stat"><div class="stat-top">Late</div><strong id="attLate">0</strong></div><div class="stat"><div class="stat-top">On leave</div><strong id="attLeave">0</strong></div>
+</div>
+<div style="overflow-x:auto"><table><thead><tr><th>Employee ID</th><th>Employee name</th><th>Role</th><th>Attendance status</th></tr></thead><tbody id="staffAttendanceRows"><tr><td colspan="4" class="empty">Add employees first to use the staff attendance register.</td></tr></tbody></table></div>
+<div class="notice"><b>Demo note:</b> Attendance records are stored in this browser only. Only active employees appear in the daily register. This is not yet a secure, multi-user attendance system.</div>
+</div>
+<div class="panel">
+<div class="panel-head"><h3>Staff Leave Requests</h3><small>Submit and review leave</small></div>
+<form id="staffLeaveForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px">
+<label style="font-size:12px;color:#586779">Employee<select id="leaveEmployee" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select employee</option></select></label>
+<label style="font-size:12px;color:#586779">From date<input id="leaveFrom" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+<label style="font-size:12px;color:#586779">To date<input id="leaveTo" type="date" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+<label style="font-size:12px;color:#586779">Reason<input id="leaveReason" required placeholder="Reason for leave" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+<div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Submit leave request</button></div>
+</form>
+<div style="overflow-x:auto"><table><thead><tr><th>Employee</th><th>Leave dates</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody id="staffLeaveRows"><tr><td colspan="5" style="text-align:center;color:#8290a0;padding:20px">No leave requests yet.</td></tr></tbody></table></div>
+</div>
+</section>
   <section class="section" id="classes"><div class="panel"><h3>Classes & Subjects</h3><p class="empty">Manage Nursery to Intermediate classes, sections, subjects, academic sessions and class teachers.</p></div></section>
   <section class="section" id="exams"><div class="panel"><h3>Exams & Online Tests</h3><p class="empty">Create exam schedules, question banks, timed online tests, automatic marking and teacher-graded questions.</p></div></section>
   <section class="section" id="results"><div class="panel"><h3>Results & Report Cards</h3><p class="empty">Enter marks, calculate grades, publish results and generate printable report cards.</p></div></section>
@@ -188,6 +213,46 @@ document.getElementById('showEmployeeForm').addEventListener('click',()=>employe
 document.getElementById('cancelEmployeeForm').addEventListener('click',()=>{employeeForm.reset();employeeFormWrap.style.display='none'});
 employeeForm.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(employeeForm).entries());if(employees.some(x=>x.employeeId.toLowerCase()===d.employeeId.trim().toLowerCase())){alert('That employee ID is already in use.');return}employees.push({id:String(Date.now())+Math.random().toString(16).slice(2),employeeId:d.employeeId.trim(),name:d.name.trim(),role:d.role,qualification:d.qualification.trim(),experience:d.experience.trim(),assignment:d.assignment.trim(),phone:d.phone.trim(),joiningDate:d.joiningDate,status:'Active'});saveEmployees();employeeForm.reset();employeeFormWrap.style.display='none'});
 employeeSearch.addEventListener('input',renderEmployees);employeeStatusFilter.addEventListener('change',renderEmployees);renderEmployees();
+
+
+const attendanceDate=document.getElementById('staffAttendanceDate');
+const attendanceRows=document.getElementById('staffAttendanceRows');
+let staffAttendance={};let staffLeaves=[];
+try{staffAttendance=JSON.parse(localStorage.getItem('schoolDemoStaffAttendance')||'{}')}catch(e){staffAttendance={}}
+try{staffLeaves=JSON.parse(localStorage.getItem('schoolDemoStaffLeaves')||'[]')}catch(e){staffLeaves=[]}
+attendanceDate.value=today();
+function renderStaffAttendance(){
+ const activeEmployees=employees.filter(e=>e.status==='Active');
+ const day=attendanceDate.value||today();
+ document.getElementById('staffAttendanceDateLabel').textContent='Date: '+day;
+ const records=staffAttendance[day]||{};
+ if(!activeEmployees.length){attendanceRows.innerHTML='<tr><td colspan="4" style="text-align:center;color:#8290a0;padding:22px">No active employees. Add employees in Teachers & Staff first.</td></tr>'}
+ else attendanceRows.innerHTML=activeEmployees.map(e=>'<tr><td>'+escapeText(e.employeeId)+'</td><td>'+escapeText(e.name)+'</td><td>'+escapeText(e.role)+'</td><td><select data-attendance-employee="'+escapeText(e.id)+'" style="padding:8px;border:1px solid #d9e0e8;border-radius:7px"><option '+((records[e.id]||'Present')==='Present'?'selected':'')+'>Present</option><option '+(records[e.id]==='Absent'?'selected':'')+'>Absent</option><option '+(records[e.id]==='Late'?'selected':'')+'>Late</option><option '+(records[e.id]==='Leave'?'selected':'')+'>Leave</option></select></td></tr>').join('');
+ updateAttendanceCounts();
+}
+function updateAttendanceCounts(){
+ const counts={Present:0,Absent:0,Late:0,Leave:0};
+ attendanceRows.querySelectorAll('[data-attendance-employee]').forEach(s=>{if(counts[s.value]!==undefined)counts[s.value]++});
+ document.getElementById('attPresent').textContent=counts.Present;document.getElementById('attAbsent').textContent=counts.Absent;document.getElementById('attLate').textContent=counts.Late;document.getElementById('attLeave').textContent=counts.Leave;
+}
+document.getElementById('loadStaffAttendance').addEventListener('click',renderStaffAttendance);
+attendanceDate.addEventListener('change',renderStaffAttendance);
+attendanceRows.addEventListener('change',updateAttendanceCounts);
+document.getElementById('saveStaffAttendance').addEventListener('click',()=>{
+ const day=attendanceDate.value;if(!day){alert('Choose an attendance date.');return}
+ const records={};attendanceRows.querySelectorAll('[data-attendance-employee]').forEach(s=>records[s.dataset.attendanceEmployee]=s.value);
+ staffAttendance[day]=records;localStorage.setItem('schoolDemoStaffAttendance',JSON.stringify(staffAttendance));alert('Staff attendance saved for '+day+'.');
+});
+function renderStaffLeaves(){
+ const select=document.getElementById('leaveEmployee'),current=select.value;
+ select.innerHTML='<option value="">Select employee</option>'+employees.filter(e=>e.status==='Active').map(e=>'<option value="'+escapeText(e.id)+'">'+escapeText(e.name)+' ('+escapeText(e.employeeId)+')</option>').join('');
+ if(employees.some(e=>e.id===current&&e.status==='Active'))select.value=current;
+ const body=document.getElementById('staffLeaveRows');
+ if(!staffLeaves.length){body.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8290a0;padding:20px">No leave requests yet.</td></tr>';return}
+ body.innerHTML=staffLeaves.map(l=>{const emp=employees.find(e=>e.id===l.employeeId);const statusColor=l.status==='Approved'?'#e8f6ee;color:#187344':l.status==='Rejected'?'#fff0ed;color:#a33':'#fff6df;color:#8b6412';const review=l.status==='Pending'?'<button data-leave-review="'+escapeText(l.id)+'" data-decision="Approved" style="border:0;border-radius:6px;padding:6px 8px;background:#e8f6ee;color:#187344;cursor:pointer">Approve</button> <button data-leave-review="'+escapeText(l.id)+'" data-decision="Rejected" style="border:0;border-radius:6px;padding:6px 8px;background:#fff0ed;color:#a33;cursor:pointer">Reject</button>':'—';return '<tr><td>'+escapeText(emp?emp.name:'Employee record unavailable')+'</td><td>'+escapeText(l.from)+' to '+escapeText(l.to)+'</td><td>'+escapeText(l.reason)+'</td><td><span style="padding:5px 8px;border-radius:18px;font-size:11px;'+statusColor+'">'+escapeText(l.status)+'</span></td><td style="white-space:nowrap">'+review+'</td></tr>'}).join('');
+ body.querySelectorAll('[data-leave-review]').forEach(b=>b.addEventListener('click',()=>{const leave=staffLeaves.find(x=>x.id===b.dataset.leaveReview);if(!leave)return;leave.status=b.dataset.decision;localStorage.setItem('schoolDemoStaffLeaves',JSON.stringify(staffLeaves));renderStaffLeaves()}));
+}
+document.getElementById('staffLeaveForm').addEventListener('submit',e=>{e.preventDefault();const employeeId=document.getElementById('leaveEmployee').value,from=document.getElementById('leaveFrom').value,to=document.getElementById('leaveTo').value,reason=document.getElementById('leaveReason').value.trim();if(!employeeId){alert('Select an employee.');return}if(to<from){alert('The end date cannot be before the start date.');return}staffLeaves.push({id:String(Date.now())+Math.random().toString(16).slice(2),employeeId,from,to,reason,status:'Pending'});localStorage.setItem('schoolDemoStaffLeaves',JSON.stringify(staffLeaves));e.target.reset();renderStaffLeaves()});
 
 renderStudents();
 </script>
