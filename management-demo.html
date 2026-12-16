@@ -1138,6 +1138,7 @@ function exPrint(id,title){const el=document.getElementById(id);if(!el){alert('N
 function renderGradeScale(){const b=document.getElementById('gradeScaleRows');if(!b)return;b.innerHTML=schoolGradeScale.map((g,i)=>'<tr><td><input data-grade="'+i+'" data-field="grade" value="'+escapeText(g.grade)+'"></td><td><input type="number" min="0" max="100" data-grade="'+i+'" data-field="min" value="'+g.min+'"></td><td><input type="number" min="0" max="100" data-grade="'+i+'" data-field="max" value="'+g.max+'"></td></tr>').join('')}
 function initExamWorkspaces(){
  ['dateClass','rollClass','resultViewClass','resultSummaryClass','annualClass'].forEach(id=>exClassOptions(id,true));
+ const rollClassSelect=document.getElementById('rollClass');if(rollClassSelect){rollClassSelect.innerHTML='<option value="Prep">Prep</option>';rollClassSelect.value='Prep';}
  ['dateExam','rollExam','awardExam','resultViewExam','resultSummaryExam'].forEach(id=>exExamOptions(id,true));
  ['dmcStudent','gradeDmcStudent'].forEach(exStudentOptions);
  renderGradeScale();renderDatesheet();renderRolls();renderAwardSubjects();
