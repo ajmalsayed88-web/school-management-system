@@ -382,8 +382,70 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
  </div>
  <div class="notice"><b>Prototype storage:</b> Book and loan records are saved only in this browser on this device. This is not a shared library database; do not rely on it as the school's official inventory until secure accounts, central storage and backups are added.</div>
 </section>
-  <section class="section" id="transport"><div class="panel"><h3>Transport</h3><p class="empty">Routes, vehicles, drivers, student allocations and transport fee records.</p></div></section>
-  <section class="section" id="settings"><div class="panel"><h3>System Settings</h3><p class="empty">School identity, academic sessions, grading rules, user roles, permissions, backups and system preferences.</p></div></section>
+  <section class="section" id="transport">
+ <div class="welcome"><div><h2>Transport Management</h2><p>Set up routes and vehicles, then assign active students to their pickup stops.</p></div><div class="date">Transport register</div></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Routes</div><strong id="trRouteCount">0</strong><small>Configured routes</small></div>
+  <div class="stat"><div class="stat-top">Vehicles</div><strong id="trVehicleCount">0</strong><small>Registered vehicles</small></div>
+  <div class="stat"><div class="stat-top">Assigned students</div><strong id="trAssignedCount">0</strong><small>Active allocations</small></div>
+  <div class="stat"><div class="stat-top">Monthly fees</div><strong id="trMonthlyTotal">0</strong><small>Expected from current allocations</small></div>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Add transport route</h3></div>
+  <form id="trRouteForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+   <label style="font-size:12px;color:#586779">Route name<input name="name" required maxlength="80" placeholder="e.g. Main Bazaar Route" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Starting point<input name="start" required maxlength="100" placeholder="Starting point" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Ending point<input name="end" required maxlength="100" placeholder="School / destination" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Monthly student fee<input name="fee" type="number" min="0" step="1" value="0" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Stops / route details<input name="stops" maxlength="250" placeholder="Comma-separated stops" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">＋ Save route</button></div>
+  </form>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Register vehicle</h3></div>
+  <form id="trVehicleForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+   <label style="font-size:12px;color:#586779">Registration number<input name="registration" required maxlength="30" placeholder="e.g. CH-1234" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Vehicle type<input name="type" required maxlength="50" placeholder="Bus / Van / Coaster" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Seat capacity<input name="capacity" type="number" min="1" max="100" required value="20" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Assigned route<select name="routeId" id="trVehicleRoute" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Add a route first</option></select></label>
+   <label style="font-size:12px;color:#586779">Driver name<input name="driver" maxlength="100" placeholder="Driver name" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">＋ Save vehicle</button></div>
+  </form>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Assign student to transport</h3><span style="font-size:12px;color:#6d7b8d">Confirmed active students only</span></div>
+  <form id="trAssignForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+   <label style="font-size:12px;color:#586779">Student<select name="studentId" id="trStudent" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select active student</option></select></label>
+   <label style="font-size:12px;color:#586779">Route<select name="routeId" id="trAssignRoute" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select route</option></select></label>
+   <label style="font-size:12px;color:#586779">Vehicle<select name="vehicleId" id="trAssignVehicle" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select vehicle</option></select></label>
+   <label style="font-size:12px;color:#586779">Pickup / drop-off stop<input name="stop" required maxlength="120" placeholder="Student pickup stop" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Monthly fee<input name="fee" id="trAssignFee" type="number" min="0" step="1" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">＋ Assign student</button></div>
+  </form>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Routes and vehicles</h3></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Route</th><th>From → To</th><th>Stops</th><th>Monthly fee</th><th>Vehicles</th><th>Action</th></tr></thead><tbody id="trRouteRows"><tr><td colspan="6" class="empty">No routes configured.</td></tr></tbody></table></div>
+  <div style="overflow-x:auto;margin-top:18px"><table><thead><tr><th>Registration</th><th>Type</th><th>Capacity</th><th>Route</th><th>Driver</th><th>Assigned</th><th>Action</th></tr></thead><tbody id="trVehicleRows"><tr><td colspan="7" class="empty">No vehicles registered.</td></tr></tbody></table></div>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Student transport allocations</h3><input id="trSearch" placeholder="Search student, route, vehicle or stop" style="max-width:290px;padding:9px;border:1px solid #d9e0e8;border-radius:8px"></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Admission no.</th><th>Route</th><th>Vehicle</th><th>Pickup stop</th><th>Monthly fee</th><th>Action</th></tr></thead><tbody id="trAllocationRows"><tr><td colspan="7" class="empty">No students assigned yet.</td></tr></tbody></table></div>
+ </div>
+ <div class="notice"><b>Prototype storage:</b> Routes, vehicles and allocations are stored only in this browser. They are not connected to live GPS, transport billing, driver accounts or a shared database.</div>
+</section>
+  <section class="section" id="settings">
+ <div class="welcome"><div><h2>System Settings</h2><p>Set the school's basic identity and academic preferences for this demo.</p></div><div class="date">Configuration</div></div>
+ <div class="panel"><div class="panel-head"><h3>School profile & academic session</h3></div>
+  <form id="settingsForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
+   <label style="font-size:12px;color:#586779">School name<input name="schoolName" id="setSchoolName" required maxlength="120" placeholder="School Name" style="display:block;width:100%;padding:11px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Academic session<input name="session" id="setSession" required maxlength="30" placeholder="e.g. 2026–2027" style="display:block;width:100%;padding:11px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Principal / head name<input name="principal" id="setPrincipal" maxlength="100" placeholder="Principal name" style="display:block;width:100%;padding:11px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">School contact number<input name="phone" id="setPhone" maxlength="40" placeholder="Contact number" style="display:block;width:100%;padding:11px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Currency label<input name="currency" id="setCurrency" maxlength="10" value="PKR" style="display:block;width:100%;padding:11px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <label style="font-size:12px;color:#586779">Default pass percentage<input name="passPercent" id="setPassPercent" type="number" min="1" max="100" value="40" required style="display:block;width:100%;padding:11px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"></label>
+   <div style="grid-column:1/-1"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:12px 18px;cursor:pointer">Save settings</button></div>
+  </form>
+  <div id="settingsSaved" style="display:none;margin-top:12px;color:#187344;font-size:13px;font-weight:700">Settings saved in this browser.</div>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Configured modules</h3></div><p style="font-size:13px;line-height:1.8;color:#6d7b8d;margin:0">Students · Teachers & Staff · Attendance & Leave · Classes & Subjects · Exams & Online Tests · Results & Report Cards · Certificates · Fees & Accounts · Timetable · Library · Transport.</p></div>
+ <div class="notice"><b>Important:</b> These are local demonstration preferences only. User accounts, role permissions, secure backups, central database settings and school-wide access controls are not yet implemented. Do not store real personal or financial records in this prototype.</div>
+</section>
  </div>
 </main>
 </div>
@@ -889,8 +951,54 @@ document.getElementById('libIssueDate').value=libToday();
 document.getElementById('libDueDate').value=new Date(Date.now()+14*86400000).toISOString().slice(0,10);
 renderLibrary();
 
+
+// Transport routes, fleet and student allocation (browser-only prototype)
+let trRoutes=[],trVehicles=[],trAllocations=[];
+try{trRoutes=JSON.parse(localStorage.getItem('schoolDemoTransportRoutes')||'[]')}catch(e){trRoutes=[]}
+try{trVehicles=JSON.parse(localStorage.getItem('schoolDemoTransportVehicles')||'[]')}catch(e){trVehicles=[]}
+try{trAllocations=JSON.parse(localStorage.getItem('schoolDemoTransportAllocations')||'[]')}catch(e){trAllocations=[]}
+const trSave=()=>{localStorage.setItem('schoolDemoTransportRoutes',JSON.stringify(trRoutes));localStorage.setItem('schoolDemoTransportVehicles',JSON.stringify(trVehicles));localStorage.setItem('schoolDemoTransportAllocations',JSON.stringify(trAllocations))};
+const trRouteForm=document.getElementById('trRouteForm'),trVehicleForm=document.getElementById('trVehicleForm'),trAssignForm=document.getElementById('trAssignForm');
+const trRouteName=id=>(trRoutes.find(x=>x.id===id)||{}).name||'—';
+const trVehicleName=id=>(trVehicles.find(x=>x.id===id)||{}).registration||'—';
+function renderTransport(){
+ document.getElementById('trRouteCount').textContent=trRoutes.length;
+ document.getElementById('trVehicleCount').textContent=trVehicles.length;
+ document.getElementById('trAssignedCount').textContent=trAllocations.length;
+ document.getElementById('trMonthlyTotal').textContent=trAllocations.reduce((n,a)=>n+Number(a.fee||0),0).toLocaleString();
+ const routeOpts='<option value="">Select route</option>'+trRoutes.map(r=>'<option value="'+escapeText(r.id)+'">'+escapeText(r.name)+'</option>').join('');
+ document.getElementById('trVehicleRoute').innerHTML=routeOpts;
+ document.getElementById('trAssignRoute').innerHTML=routeOpts;
+ const refreshVehicles=()=>{const rid=document.getElementById('trAssignRoute').value;const list=trVehicles.filter(v=>!rid||v.routeId===rid);document.getElementById('trAssignVehicle').innerHTML='<option value="">Select vehicle</option>'+list.map(v=>'<option value="'+escapeText(v.id)+'">'+escapeText(v.registration)+' · '+escapeText(v.type)+'</option>').join('')};
+ refreshVehicles();
+ const active=students.filter(st=>st.status==='Active'&&!trAllocations.some(a=>a.studentId===st.id));
+ document.getElementById('trStudent').innerHTML='<option value="">Select active student</option>'+active.map(st=>'<option value="'+escapeText(st.id)+'">'+escapeText(st.name)+' — '+escapeText(st.admission)+'</option>').join('');
+ document.getElementById('trRouteRows').innerHTML=trRoutes.length?trRoutes.map(r=>'<tr><td>'+escapeText(r.name)+'</td><td>'+escapeText(r.start)+' → '+escapeText(r.end)+'</td><td>'+escapeText(r.stops||'—')+'</td><td>'+Number(r.fee||0).toLocaleString()+'</td><td>'+trVehicles.filter(v=>v.routeId===r.id).length+'</td><td><button data-tr-route-remove="'+escapeText(r.id)+'" style="'+actionStyle+'background:#fff0ed;color:#a33">Remove</button></td></tr>').join(''):'<tr><td colspan="6" class="empty">No routes configured.</td></tr>';
+ document.getElementById('trVehicleRows').innerHTML=trVehicles.length?trVehicles.map(v=>'<tr><td>'+escapeText(v.registration)+'</td><td>'+escapeText(v.type)+'</td><td>'+v.capacity+'</td><td>'+escapeText(trRouteName(v.routeId))+'</td><td>'+escapeText(v.driver||'—')+'</td><td>'+trAllocations.filter(a=>a.vehicleId===v.id).length+'</td><td><button data-tr-vehicle-remove="'+escapeText(v.id)+'" style="'+actionStyle+'background:#fff0ed;color:#a33">Remove</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No vehicles registered.</td></tr>';
+ const q=(document.getElementById('trSearch').value||'').toLowerCase();
+ const shown=trAllocations.filter(a=>[a.studentName,a.admission,trRouteName(a.routeId),trVehicleName(a.vehicleId),a.stop].join(' ').toLowerCase().includes(q));
+ document.getElementById('trAllocationRows').innerHTML=shown.length?shown.map(a=>'<tr><td>'+escapeText(a.studentName)+'</td><td>'+escapeText(a.admission)+'</td><td>'+escapeText(trRouteName(a.routeId))+'</td><td>'+escapeText(trVehicleName(a.vehicleId))+'</td><td>'+escapeText(a.stop)+'</td><td>'+Number(a.fee||0).toLocaleString()+'</td><td><button data-tr-unassign="'+escapeText(a.id)+'" style="'+actionStyle+'background:#fff0ed;color:#a33">Unassign</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No matching allocations.</td></tr>';
+}
+trRouteForm.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(trRouteForm),name=String(d.get('name')).trim();if(trRoutes.some(r=>r.name.toLowerCase()===name.toLowerCase())){alert('A route with this name already exists.');return}trRoutes.push({id:'route-'+Date.now(),name,start:String(d.get('start')).trim(),end:String(d.get('end')).trim(),fee:Number(d.get('fee')),stops:String(d.get('stops')).trim()});trSave();trRouteForm.reset();renderTransport()});
+trVehicleForm.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(trVehicleForm),registration=String(d.get('registration')).trim(),capacity=Number(d.get('capacity')),routeId=String(d.get('routeId'));if(trVehicles.some(v=>v.registration.toLowerCase()===registration.toLowerCase())){alert('This vehicle registration is already registered.');return}if(!trRoutes.some(r=>r.id===routeId)||!Number.isInteger(capacity)||capacity<1){alert('Select a valid route and seat capacity.');return}trVehicles.push({id:'vehicle-'+Date.now(),registration,type:String(d.get('type')).trim(),capacity,routeId,driver:String(d.get('driver')).trim()});trSave();trVehicleForm.reset();renderTransport()});
+document.getElementById('trAssignRoute').addEventListener('change',()=>{renderTransport();const r=trRoutes.find(x=>x.id===document.getElementById('trAssignRoute').value);if(r)document.getElementById('trAssignFee').value=r.fee||0});
+trAssignForm.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(trAssignForm),student=students.find(st=>st.id===String(d.get('studentId'))),vehicle=trVehicles.find(v=>v.id===String(d.get('vehicleId'))),routeId=String(d.get('routeId'));if(!student||student.status!=='Active'){alert('Only an active confirmed student can be assigned.');return}if(trAllocations.some(a=>a.studentId===student.id)){alert('This student already has a transport allocation. Unassign the existing allocation first.');return}if(!vehicle||vehicle.routeId!==routeId){alert('Select a vehicle assigned to the chosen route.');return}if(trAllocations.filter(a=>a.vehicleId===vehicle.id).length>=vehicle.capacity){alert('This vehicle has reached its seat capacity.');return}trAllocations.push({id:'allocation-'+Date.now(),studentId:student.id,studentName:student.name,admission:student.admission,routeId,vehicleId:vehicle.id,stop:String(d.get('stop')).trim(),fee:Number(d.get('fee'))});trSave();trAssignForm.reset();renderTransport()});
+document.getElementById('trSearch').addEventListener('input',renderTransport);
+document.getElementById('trRouteRows').addEventListener('click',e=>{const b=e.target.closest('[data-tr-route-remove]');if(!b)return;const id=b.dataset.trRouteRemove;if(trVehicles.some(v=>v.routeId===id)||trAllocations.some(a=>a.routeId===id)){alert('Remove its vehicles and student allocations before deleting this route.');return}if(confirm('Remove this route?')){trRoutes=trRoutes.filter(r=>r.id!==id);trSave();renderTransport()}});
+document.getElementById('trVehicleRows').addEventListener('click',e=>{const b=e.target.closest('[data-tr-vehicle-remove]');if(!b)return;const id=b.dataset.trVehicleRemove;if(trAllocations.some(a=>a.vehicleId===id)){alert('Unassign its students before removing this vehicle.');return}if(confirm('Remove this vehicle?')){trVehicles=trVehicles.filter(v=>v.id!==id);trSave();renderTransport()}});
+document.getElementById('trAllocationRows').addEventListener('click',e=>{const b=e.target.closest('[data-tr-unassign]');if(!b)return;if(confirm('Unassign this student from transport?')){trAllocations=trAllocations.filter(a=>a.id!==b.dataset.trUnassign);trSave();renderTransport()}});
+
+
+ // School profile and academic preferences (browser-only prototype)
+let schoolSettings={schoolName:'School Name',session:'',principal:'',phone:'',currency:'PKR',passPercent:40};
+try{schoolSettings={...schoolSettings,...JSON.parse(localStorage.getItem('schoolDemoSettings')||'{}')}}catch(e){}
+function renderSettings(){document.getElementById('setSchoolName').value=schoolSettings.schoolName||'School Name';document.getElementById('setSession').value=schoolSettings.session||'';document.getElementById('setPrincipal').value=schoolSettings.principal||'';document.getElementById('setPhone').value=schoolSettings.phone||'';document.getElementById('setCurrency').value=schoolSettings.currency||'PKR';document.getElementById('setPassPercent').value=schoolSettings.passPercent||40;document.querySelector('.brand strong').textContent=schoolSettings.schoolName||'School Name';document.title=(schoolSettings.schoolName||'School Name')+' — Management System';}
+document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);schoolSettings={schoolName:String(d.get('schoolName')).trim(),session:String(d.get('session')).trim(),principal:String(d.get('principal')).trim(),phone:String(d.get('phone')).trim(),currency:String(d.get('currency')).trim()||'PKR',passPercent:Number(d.get('passPercent'))};if(!schoolSettings.schoolName||!schoolSettings.session||schoolSettings.passPercent<1||schoolSettings.passPercent>100){alert('Enter a school name, academic session and valid pass percentage.');return}localStorage.setItem('schoolDemoSettings',JSON.stringify(schoolSettings));renderSettings();const msg=document.getElementById('settingsSaved');msg.style.display='block';setTimeout(()=>msg.style.display='none',3000)});
+renderSettings();
+
+renderTransport();
 renderStudents();
-// Fresh deployment trigger: corrected report-card script and navigation handlers.
+// Combined transport and settings deployment: corrected report-card script and navigation handlers.
 </script>
 </body>
 </html>
