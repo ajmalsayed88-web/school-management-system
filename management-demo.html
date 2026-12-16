@@ -46,7 +46,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}.admitted-grid{min-widt
   <button data-page="exams"><span>✎</span>Exams & Online Tests</button>
   <button data-page="results"><span>▧</span>Results & Report Cards</button>
   <button data-page="certificates"><span>▣</span>Certificates</button>
-  <button data-page="fees"><span>＄</span>Fees</button>
+  <div class="nav-group"><div class="nav-parent"><button data-page="fees"><span>＄</span>Fees</button><button class="nav-toggle" id="feesNavToggle" aria-label="Expand Fees menu" aria-expanded="false">+</button></div><div class="nav-submenu" id="feesSubmenu" hidden>
+<button type="button" data-fee-view="structure">Fee Structure & Discounts</button><button type="button" data-fee-view="collection">Fee Collection</button><button type="button" data-fee-view="defaulters">Fee Defaulters</button><button type="button" data-fee-view="monthly">Monthly Defaulters</button></div></div>
   <button data-page="expenses"><span>▤</span>Expenses</button>
   <button data-page="timetable"><span>◷</span>Timetable</button>
   <button data-page="library"><span>▥</span>Library</button>
@@ -293,7 +294,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}.admitted-grid{min-widt
   <div class="stat"><div class="stat-top">Collected</div><strong id="feeCollected">Rs 0</strong></div>
   <div class="stat"><div class="stat-top">Outstanding</div><strong id="feeOutstanding">Rs 0</strong></div>
  </div>
- <div class="panel">
+ <div class="panel" id="feeStructurePanel"><div class="panel-head"><h3>Fee Structure & Discounts</h3></div>
+<form id="feeStructureForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+<label style="font-size:12px;color:#586779">Class<select id="feeStructureClass" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select class</option></select></label>
+<label style="font-size:12px;color:#586779">Monthly tuition (Rs)<input id="feeStructureTuition" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<label style="font-size:12px;color:#586779">Other monthly charges (Rs)<input id="feeStructureOther" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<label style="font-size:12px;color:#586779">Default discount (Rs)<input id="feeStructureDiscount" type="number" min="0" required value="0" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Save Fee Structure</button></div></form>
+<div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Class</th><th>Tuition</th><th>Other charges</th><th>Discount</th></tr></thead><tbody id="feeStructureRows"><tr><td colspan="4" class="empty">No fee structures saved.</td></tr></tbody></table></div></div>
+ <div class="panel" id="feeInvoicePanel">
   <div class="panel-head"><h3>Create Student Fee Invoice</h3><span id="feeInvoiceCount" class="pill">0 invoices</span></div>
   <form id="feeInvoiceForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
    <label style="font-size:12px;color:#586779">Active student<select id="feeStudent" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select student</option></select></label>
@@ -305,7 +314,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}.admitted-grid{min-widt
    <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#245b91;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">＋ Create Invoice</button></div>
   </form>
  </div>
- <div class="panel">
+ <div class="panel" id="feeCollectionPanel">
   <div class="panel-head"><h3>Record Fee Payment</h3></div>
   <form id="feePaymentForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
    <label style="font-size:12px;color:#586779">Invoice<select id="feePaymentInvoice" required style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d9e0e8;border-radius:7px"><option value="">Select unpaid invoice</option></select></label>
@@ -315,10 +324,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}.admitted-grid{min-widt
    <div style="display:flex;align-items:end"><button type="submit" style="border:0;background:#187344;color:white;border-radius:7px;padding:11px 15px;cursor:pointer">Save Payment</button></div>
   </form>
  </div>
- <div class="panel">
+ <div class="panel" id="feeDefaultersPanel">
   <div class="panel-head"><h3>Invoices & Fee Dues</h3><input id="feeSearch" placeholder="Search invoice or student" style="max-width:240px;padding:9px;border:1px solid #d9e0e8;border-radius:7px"></div>
   <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Invoice</th><th>Student</th><th>Period</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="feeInvoiceRows"><tr><td colspan="8" class="empty">No invoices created yet.</td></tr></tbody></table></div>
  </div>
+ <div class="panel" id="feeMonthlyDefaultersPanel"><div class="panel-head"><h3>Monthly Defaulters</h3><select id="monthlyDefaulterPeriod" style="max-width:230px;padding:9px"><option value="">All fee months</option></select></div><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee Month</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody id="monthlyDefaulterRows"><tr><td colspan="8" class="empty">No monthly defaulters.</td></tr></tbody></table></div></div>
+<div class="panel" id="feeAllDefaultersPanel"><div class="panel-head"><h3>Fee Defaulters</h3><small>Students with outstanding balances</small></div><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee Month</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody id="feeDefaulterRows"><tr><td colspan="8" class="empty">No fee defaulters.</td></tr></tbody></table></div></div>
  <div class="notice"><b>Important demo limitation:</b> Fees, payments and expenses are stored only in this browser using local storage. This is not a secure accounting system, does not process bank payments, and must not be used as the school's official financial ledger until protected accounts, database, permissions and backups are implemented.</div>
 </section>
   <section class="section" id="expenses">
@@ -841,7 +852,8 @@ renderCertificates();
 
 
 // Fees and accounts demo: invoices, partial payments, printable receipts and expenses.
-let schoolFeeInvoices=[],schoolFeePayments=[],schoolExpenses=[];
+let schoolFeeInvoices=[],schoolFeePayments=[],schoolExpenses=[],schoolFeeStructures=[];
+try{schoolFeeStructures=JSON.parse(localStorage.getItem('schoolDemoFeeStructures')||'[]')}catch(e){schoolFeeStructures=[]}
 try{schoolFeeInvoices=JSON.parse(localStorage.getItem('schoolDemoFeeInvoices')||'[]')}catch(e){schoolFeeInvoices=[]}
 try{schoolFeePayments=JSON.parse(localStorage.getItem('schoolDemoFeePayments')||'[]')}catch(e){schoolFeePayments=[]}
 try{schoolExpenses=JSON.parse(localStorage.getItem('schoolDemoExpenses')||'[]')}catch(e){schoolExpenses=[]}
@@ -854,12 +866,21 @@ function renderFees(){
  const total=schoolFeeInvoices.reduce((n,x)=>n+Number(x.total),0),paid=schoolFeeInvoices.reduce((n,x)=>n+feePaid(x.id),0);
  document.getElementById('feeBilled').textContent=feeMoney(total);document.getElementById('feeCollected').textContent=feeMoney(paid);document.getElementById('feeOutstanding').textContent=feeMoney(Math.max(0,total-paid));
  document.getElementById('feeInvoiceCount').textContent=schoolFeeInvoices.length+' invoices';
+ const classSelect=document.getElementById('feeStructureClass'),classNames=[...new Set(students.map(x=>x.className).filter(Boolean))].sort(),oldClass=classSelect.value;
+ classSelect.innerHTML='<option value="">Select class</option>'+classNames.map(x=>'<option value="'+escapeText(x)+'">'+escapeText(x)+'</option>').join('');if(classNames.includes(oldClass))classSelect.value=oldClass;
+ document.getElementById('feeStructureRows').innerHTML=schoolFeeStructures.length?schoolFeeStructures.map(x=>'<tr><td>'+escapeText(x.className)+'</td><td>'+feeMoney(x.tuition)+'</td><td>'+feeMoney(x.other)+'</td><td>'+feeMoney(x.discount)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No fee structures saved.</td></tr>';
  const paySelect=document.getElementById('feePaymentInvoice'),prev=paySelect.value;
  const open=schoolFeeInvoices.filter(x=>feePaid(x.id)<Number(x.total));
  paySelect.innerHTML='<option value="">Select unpaid invoice</option>'+open.map(x=>{const st=students.find(s=>s.id===x.studentId);return '<option value="'+escapeText(x.id)+'">'+escapeText(x.number)+' · '+escapeText(st?st.name:'Student')+' · balance '+feeMoney(x.total-feePaid(x.id))+'</option>'}).join('');
  if(open.some(x=>x.id===prev))paySelect.value=prev;
  const q=(document.getElementById('feeSearch').value||'').toLowerCase();
  const shown=schoolFeeInvoices.filter(x=>{const st=students.find(s=>s.id===x.studentId);return [x.number,x.period,st?st.name:'',st?st.admission:''].join(' ').toLowerCase().includes(q)});
+ const periods=[...new Set(schoolFeeInvoices.map(x=>x.period))].sort(),monthSelect=document.getElementById('monthlyDefaulterPeriod'),oldPeriod=monthSelect.value;
+ monthSelect.innerHTML='<option value="">All fee months</option>'+periods.map(x=>'<option value="'+escapeText(x)+'">'+escapeText(x)+'</option>').join('');if(periods.includes(oldPeriod))monthSelect.value=oldPeriod;
+ const outstanding=schoolFeeInvoices.filter(x=>feePaid(x.id)<Number(x.total));
+ const rowHtml=x=>{const st=students.find(s=>s.id===x.studentId),p=feePaid(x.id);return '<tr><td>'+escapeText(st?st.name:'Student unavailable')+'</td><td>'+escapeText(st?st.admission:'—')+'</td><td>'+escapeText(st?st.className:'—')+'</td><td>'+escapeText(x.period)+'</td><td>'+escapeText(x.dueDate)+'</td><td>'+feeMoney(x.total)+'</td><td>'+feeMoney(p)+'</td><td>'+feeMoney(x.total-p)+'</td></tr>'};
+ document.getElementById('feeDefaulterRows').innerHTML=outstanding.length?outstanding.map(rowHtml).join(''):'<tr><td colspan="8" class="empty">No fee defaulters.</td></tr>';
+ const monthly=outstanding.filter(x=>!monthSelect.value||x.period===monthSelect.value);document.getElementById('monthlyDefaulterRows').innerHTML=monthly.length?monthly.map(rowHtml).join(''):'<tr><td colspan="8" class="empty">No defaulters for this month.</td></tr>';
  const body=document.getElementById('feeInvoiceRows');
  body.innerHTML=shown.length?shown.map(x=>{const st=students.find(s=>s.id===x.studentId),p=feePaid(x.id),bal=Math.max(0,x.total-p),status=bal===0?'Paid':p>0?'Partial':'Unpaid';return '<tr><td>'+escapeText(x.number)+'</td><td>'+escapeText(st?st.name:'Student unavailable')+'</td><td>'+escapeText(x.period)+'</td><td>'+feeMoney(x.total)+'</td><td>'+feeMoney(p)+'</td><td>'+feeMoney(bal)+'</td><td>'+status+'</td><td><button data-print-invoice="'+escapeText(x.id)+'" style="border:0;border-radius:6px;padding:6px 9px;background:#e8f0ff;color:#245b91;cursor:pointer">Invoice</button></td></tr>'}).join(''):'<tr><td colspan="8" class="empty">No matching invoices.</td></tr>';
  body.querySelectorAll('[data-print-invoice]').forEach(b=>b.addEventListener('click',()=>printFeeInvoice(b.dataset.printInvoice)));
@@ -877,6 +898,16 @@ function printFeeInvoice(id){
  const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the invoice.');return}
  w.document.write('<!doctype html><html><head><title>Fee Invoice</title><style>body{font-family:Arial;padding:30px;color:#1d2a3a}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{padding:10px;border:1px solid #ddd;text-align:left}</style></head><body><h1>School Name</h1><h2>Fee Invoice</h2><p>Invoice: '+escapeText(x.number)+'<br>Student: '+escapeText(st?st.name:'Student unavailable')+'<br>Admission: '+escapeText(st?st.admission:'—')+'<br>Class: '+escapeText(st?st.className:'—')+'<br>Period: '+escapeText(x.period)+'<br>Due date: '+escapeText(x.dueDate)+'</p><table><tr><th>Description</th><th>Amount</th></tr><tr><td>Tuition</td><td>'+feeMoney(x.tuition)+'</td></tr><tr><td>Other charges</td><td>'+feeMoney(x.other)+'</td></tr><tr><td>Discount</td><td>- '+feeMoney(x.discount)+'</td></tr><tr><th>Total</th><th>'+feeMoney(x.total)+'</th></tr><tr><td>Paid</td><td>'+feeMoney(paid)+'</td></tr><tr><th>Balance</th><th>'+feeMoney(Math.max(0,x.total-paid))+'</th></tr></table><h3>Payments</h3><p>'+ (payments.length?payments.map(p=>escapeText(p.date)+' — '+feeMoney(p.amount)+' ('+escapeText(p.method)+')').join('<br>'):'No payments recorded yet.')+'</p></body></html>');w.document.close();w.focus();w.print();
 }
+document.getElementById('feeStructureForm').addEventListener('submit',e=>{
+ e.preventDefault();const className=document.getElementById('feeStructureClass').value,tuition=Number(document.getElementById('feeStructureTuition').value),other=Number(document.getElementById('feeStructureOther').value),discount=Number(document.getElementById('feeStructureDiscount').value);
+ if(!className||[tuition,other,discount].some(x=>!Number.isFinite(x)||x<0)||discount>tuition+other){alert('Select a class and valid amounts. Discount cannot exceed total fees.');return}
+ const record={className,tuition,other,discount},old=schoolFeeStructures.find(x=>x.className===className);if(old)Object.assign(old,record);else schoolFeeStructures.push(record);
+ localStorage.setItem('schoolDemoFeeStructures',JSON.stringify(schoolFeeStructures));renderFees();alert('Fee structure saved for '+className+'.');
+});
+document.getElementById('feeStudent').addEventListener('change',()=>{const st=students.find(x=>x.id===document.getElementById('feeStudent').value),v=st&&schoolFeeStructures.find(x=>x.className===st.className);if(v){document.getElementById('feeTuition').value=v.tuition;document.getElementById('feeOther').value=v.other;document.getElementById('feeDiscount').value=v.discount;}});
+document.getElementById('monthlyDefaulterPeriod').addEventListener('change',renderFees);
+document.getElementById('feesNavToggle').addEventListener('click',()=>{const m=document.getElementById('feesSubmenu'),open=m.hidden;m.hidden=!open;document.getElementById('feesNavToggle').textContent=open?'':'+';document.getElementById('feesNavToggle').setAttribute('aria-expanded',String(open));});
+document.querySelectorAll('[data-fee-view]').forEach(b=>b.addEventListener('click',()=>{showPage('fees');const m=document.getElementById('feesSubmenu');m.hidden=false;document.getElementById('feesNavToggle').textContent='';document.getElementById('feesNavToggle').setAttribute('aria-expanded','true');const ids={structure:'feeStructurePanel',collection:'feeCollectionPanel',defaulters:'feeAllDefaultersPanel',monthly:'feeMonthlyDefaultersPanel'};document.getElementById(ids[b.dataset.feeView]).scrollIntoView({behavior:'smooth',block:'start'});}));
 document.getElementById('feeInvoiceForm').addEventListener('submit',e=>{
  e.preventDefault();const studentId=document.getElementById('feeStudent').value,period=document.getElementById('feePeriod').value.trim(),tuition=Number(document.getElementById('feeTuition').value),other=Number(document.getElementById('feeOther').value),discount=Number(document.getElementById('feeDiscount').value),dueDate=document.getElementById('feeDueDate').value;
  if(!students.some(s=>s.id===studentId&&s.status==='Active')){alert('Select an active student.');return}
