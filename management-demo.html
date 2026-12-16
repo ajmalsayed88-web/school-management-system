@@ -138,7 +138,30 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
 <div style="overflow-x:auto"><table><thead><tr><th>Employee</th><th>Leave dates</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody id="staffLeaveRows"><tr><td colspan="5" style="text-align:center;color:#8290a0;padding:20px">No leave requests yet.</td></tr></tbody></table></div>
 </div>
 </section>
-  <section class="section" id="classes"><div class="panel"><h3>Classes & Subjects</h3><p class="empty">Manage Nursery to Intermediate classes, sections, subjects, academic sessions and class teachers.</p></div></section>
+  <section class="section" id="classes">
+ <div class="welcome"><div><h2>Classes & Subjects</h2><p>Set up school levels, sections, academic sessions and the subjects taught in each class.</p></div><div class="date">Nursery to Intermediate</div></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Class Sections <div class="stat-icon">▤</div></div><strong id="classTotal">0</strong><small>Configured class groups</small></div>
+  <div class="stat"><div class="stat-top">Subject Entries <div class="stat-icon">📘</div></div><strong id="subjectTotal">0</strong><small>Class-wise subject assignments</small></div>
+ </div>
+ <div class="panel" style="margin-bottom:18px"><h3>Add Class / Section</h3><form id="classForm" class="form-grid">
+  <label>Class / Level<select id="classLevel" required><option value="">Select class</option><option>Nursery</option><option>Prep</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>First Year</option><option>Second Year</option></select></label>
+  <label>Section<input id="classSection" placeholder="e.g. A" required></label>
+  <label>Academic Session<input id="classSession" placeholder="e.g. 2026–2027" required></label>
+  <label>Class Teacher<input id="classTeacher" placeholder="Teacher name (optional)"></label>
+  <div style="align-self:end"><button class="primary" type="submit">Add Class Section</button></div>
+ </form></div>
+ <div class="panel" style="margin-bottom:18px"><h3>Add Subject</h3><form id="subjectForm" class="form-grid">
+  <label>Class / Section<select id="subjectClass" required><option value="">Add a class section first</option></select></label>
+  <label>Subject Name<input id="subjectName" placeholder="e.g. English" required></label>
+  <label>Subject Code<input id="subjectCode" placeholder="Optional"></label>
+  <label>Weekly Periods<input id="subjectPeriods" type="number" min="1" max="50" placeholder="e.g. 5"></label>
+  <div style="align-self:end"><button class="primary" type="submit">Add Subject</button></div>
+ </form></div>
+ <div class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h3>Class Sections</h3><span id="classCount" class="muted">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Class</th><th>Section</th><th>Session</th><th>Class Teacher</th><th>Subjects</th></tr></thead><tbody id="classRows"><tr><td colspan="5" class="empty">No class sections added yet.</td></tr></tbody></table></div></div>
+ <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h3>Subject List</h3><span id="subjectCount" class="muted">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Class / Section</th><th>Subject</th><th>Code</th><th>Weekly Periods</th></tr></thead><tbody id="subjectRows"><tr><td colspan="4" class="empty">No subjects added yet.</td></tr></tbody></table></div></div>
+ <p class="empty" style="margin-top:14px">Demo notice: these entries are saved in this browser only. Do not use this prototype for official school records until secure user accounts and a protected database are connected.</p>
+</section>
   <section class="section" id="exams"><div class="panel"><h3>Exams & Online Tests</h3><p class="empty">Create exam schedules, question banks, timed online tests, automatic marking and teacher-graded questions.</p></div></section>
   <section class="section" id="results"><div class="panel"><h3>Results & Report Cards</h3><p class="empty">Enter marks, calculate grades, publish results and generate printable report cards.</p></div></section>
   <section class="section" id="certificates"><div class="panel"><h3>Certificates</h3><p class="empty">Generate and print school-leaving, character, transfer, achievement and course certificates with verification numbers.</p></div></section>
@@ -254,6 +277,42 @@ function renderStaffLeaves(){
 }
 document.getElementById('staffLeaveForm').addEventListener('submit',e=>{e.preventDefault();const employeeId=document.getElementById('leaveEmployee').value,from=document.getElementById('leaveFrom').value,to=document.getElementById('leaveTo').value,reason=document.getElementById('leaveReason').value.trim();if(!employeeId){alert('Select an employee.');return}if(to<from){alert('The end date cannot be before the start date.');return}staffLeaves.push({id:String(Date.now())+Math.random().toString(16).slice(2),employeeId,from,to,reason,status:'Pending'});localStorage.setItem('schoolDemoStaffLeaves',JSON.stringify(staffLeaves));e.target.reset();renderStaffLeaves()});
 
+
+// Classes and subject setup (browser demo storage)
+let schoolClasses=[], schoolSubjects=[];
+try{schoolClasses=JSON.parse(localStorage.getItem('schoolDemoClasses')||'[]')}catch(e){schoolClasses=[]}
+try{schoolSubjects=JSON.parse(localStorage.getItem('schoolDemoSubjects')||'[]')}catch(e){schoolSubjects=[]}
+const classForm=document.getElementById('classForm');
+const subjectForm=document.getElementById('subjectForm');
+const classRows=document.getElementById('classRows');
+const subjectRows=document.getElementById('subjectRows');
+const subjectClass=document.getElementById('subjectClass');
+function classLabel(x){return x.level+' · '+x.section+' ('+x.session+')'}
+function renderClasses(){
+ document.getElementById('classTotal').textContent=schoolClasses.length;
+ document.getElementById('subjectTotal').textContent=schoolSubjects.length;
+ document.getElementById('classCount').textContent=schoolClasses.length+' records';
+ document.getElementById('subjectCount').textContent=schoolSubjects.length+' records';
+ classRows.innerHTML=schoolClasses.length?schoolClasses.map(x=>'<tr><td>'+escapeText(x.level)+'</td><td>'+escapeText(x.section)+'</td><td>'+escapeText(x.session)+'</td><td>'+escapeText(x.teacher||'—')+'</td><td>'+schoolSubjects.filter(s=>s.classId===x.id).length+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No class sections added yet.</td></tr>';
+ subjectRows.innerHTML=schoolSubjects.length?schoolSubjects.map(s=>{const cl=schoolClasses.find(x=>x.id===s.classId);return '<tr><td>'+escapeText(cl?classLabel(cl):'Class unavailable')+'</td><td>'+escapeText(s.name)+'</td><td>'+escapeText(s.code||'—')+'</td><td>'+escapeText(s.periods||'—')+'</td></tr>'}).join(''):'<tr><td colspan="4" class="empty">No subjects added yet.</td></tr>';
+ subjectClass.innerHTML=schoolClasses.length?'<option value="">Select class / section</option>'+schoolClasses.map(x=>'<option value="'+escapeText(x.id)+'">'+escapeText(classLabel(x))+'</option>').join(''):'<option value="">Add a class section first</option>';
+}
+classForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ const level=document.getElementById('classLevel').value,section=document.getElementById('classSection').value.trim(),session=document.getElementById('classSession').value.trim(),teacher=document.getElementById('classTeacher').value.trim();
+ if(schoolClasses.some(x=>x.level.toLowerCase()===level.toLowerCase()&&x.section.toLowerCase()===section.toLowerCase()&&x.session.toLowerCase()===session.toLowerCase())){alert('This class section already exists for that academic session.');return}
+ schoolClasses.push({id:'cls-'+Date.now()+'-'+Math.random().toString(16).slice(2),level,section,session,teacher});
+ localStorage.setItem('schoolDemoClasses',JSON.stringify(schoolClasses));classForm.reset();renderClasses();
+});
+subjectForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ const classId=subjectClass.value,name=document.getElementById('subjectName').value.trim(),code=document.getElementById('subjectCode').value.trim(),periods=document.getElementById('subjectPeriods').value;
+ if(!classId){alert('Please select a class section.');return}
+ if(schoolSubjects.some(s=>s.classId===classId&&s.name.toLowerCase()===name.toLowerCase())){alert('This subject is already assigned to this class section.');return}
+ schoolSubjects.push({id:'sub-'+Date.now()+'-'+Math.random().toString(16).slice(2),classId,name,code,periods});
+ localStorage.setItem('schoolDemoSubjects',JSON.stringify(schoolSubjects));subjectForm.reset();renderClasses();
+});
+renderClasses();
 renderStudents();
 </script>
 </body>
