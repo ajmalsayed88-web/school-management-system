@@ -693,4 +693,27 @@ class PlatformTenancySchemaTest extends TestCase
         ]);
     }
 
+
+    public function test_school_wide_admin_can_view_staff_but_branch_staff_cannot(): void
+    {
+        $admin = User::factory()->create();
+        $branchStaff = User::factory()->create();
+        $school = School::create(['name' => 'Access Academy', 'slug' => 'access-academy', 'status' => 'active']);
+        $branch = Branch::create(['school_id' => $school->id, 'name' => 'West', 'code' => 'WEST']);
+        SchoolMembership::create([
+            'user_id' => $admin->id, 'school_id' => $school->id,
+            'role' => 'school_admin', 'is_active' => true,
+        ]);
+        SchoolMembership::create([
+            'user_id' => $branchStaff->id, 'school_id' => $school->id,
+            'branch_id' => $branch->id, 'role' => 'teacher', 'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->get(route('schools.staff.index', $school))
+            ->assertOk()->assertSee('Staff and access')->assertSee('teacher@example.com', false);
+
+        $this->actingAs($branchStaff)->get(route('schools.staff.index', $school))
+            ->assertForbidden();
+    }
+
 }
