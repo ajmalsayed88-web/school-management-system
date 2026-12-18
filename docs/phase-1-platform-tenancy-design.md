@@ -1,6 +1,6 @@
 # Phase 1 — Platform Identity and Multi-School Tenancy Design
 
-**Status:** Proposed design for review. This document does not create or modify database tables, configure a database, or enable authentication.
+**Status:** Phase 1 schema and model foundation added on `laravel-enterprise-foundation`. Authentication, approval workflows, authorization middleware, and PostgreSQL RLS are not implemented yet.
 
 ## Goals
 
@@ -36,7 +36,7 @@ An application and its review history.
 - `reviewed_by`, `reviewed_at`, `decision_reason`.
 - timestamps.
 
-The final implementation must prevent an applicant from approving their own application. Approval and rejection must be authorized server-side and recorded.
+The approval workflow must prevent an applicant from approving their own application. Approval and rejection must be authorized server-side and recorded.
 
 ### 3. `branches`
 
@@ -55,7 +55,7 @@ A user account is platform-wide so the same email can use the common login. Memb
 
 Initial roles: `school_owner`, `school_admin`, `principal`, `accountant`, `teacher`, `receptionist`, `librarian`, `transport_manager`, and `staff`.
 
-Platform Super Admin is a separate platform-level privilege, not a school membership role. Its assignment must be controlled and audited.
+Platform Super Admin is a separate platform-level privilege, not a school membership role. Its assignment must be controlled and audited. Accounts are provisioned privately by a trusted operator, never through public registration.
 
 ### 5. `audit_logs`
 
