@@ -200,4 +200,30 @@ class PlatformTenancySchemaTest extends TestCase
             ->assertJsonPath('applications.0.id', $application->id);
     }
 
+
+    public function test_platform_admin_can_only_be_granted_to_an_existing_user_via_cli(): void
+    {
+        $this->artisan('platform-admin:grant', ['email' => 'missing@example.com'])
+            ->assertExitCode(1);
+
+        $user = User::factory()->create(['email' => 'first.admin@example.com']);
+
+        $this->artisan('platform-admin:grant', ['email' => 'FIRST.ADMIN@example.com'])
+            ->expectsOutput('Platform Super Admin access granted to first.admin@example.com.')
+            ->assertExitCode(0);
+
+        $this->assertDatabaseHas('platform_admins', ['user_id' => $user->id]);
+        $this->assertDatabaseHas('audit_logs', [
+            'event' => 'platform.admin.granted',
+            'subject_id' => (string) $user->id,
+        ]);
+
+        $this->artisan('platform-admin:grant', ['email' => 'first.admin@example.com'])
+            ->expectsOutput('This user is already a Platform Super Admin.')
+            ->assertExitCode(0);
+
+        $this->assertDatabaseCount('platform_admins', 1);
+    }
+
+
 }
