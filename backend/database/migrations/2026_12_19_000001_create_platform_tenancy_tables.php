@@ -58,6 +58,10 @@ return new class extends Migration
             $table->timestamps();
             $table->unique(['user_id', 'school_id']);
             $table->index(['school_id', 'branch_id', 'is_active']);
+            $table->foreign(['school_id', 'branch_id'])
+                ->references(['school_id', 'id'])
+                ->on('branches')
+                ->restrictOnDelete();
         });
 
         Schema::create('platform_admins', function (Blueprint $table) {
