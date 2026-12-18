@@ -127,6 +127,7 @@ class PlatformTenancySchemaTest extends TestCase
         ]);
         $this->assertDatabaseHas('audit_logs', ['event' => 'school.application.approved']);
         Notification::assertSentTo(User::findOrFail($school->owner_user_id), VerifyEmail::class);
+        Notification::assertSentTo(User::findOrFail($school->owner_user_id), ResetPassword::class);
     }
 
     public function test_platform_admin_cannot_approve_their_own_application(): void
