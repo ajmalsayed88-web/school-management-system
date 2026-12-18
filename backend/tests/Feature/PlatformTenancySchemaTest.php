@@ -227,7 +227,9 @@ class PlatformTenancySchemaTest extends TestCase
 
 
 }\n
-    public function test_common_login_authenticates_and_dashboard_shows_only_active_school_memberships(): void
+    
+
+public function test_common_login_authenticates_and_dashboard_shows_only_active_school_memberships(): void
     {
         $user = User::factory()->create([
             'email' => 'owner@example.com',
@@ -291,4 +293,5 @@ class PlatformTenancySchemaTest extends TestCase
             ->assertRedirect(route('login'))
             ->assertGuest();
     }
-\n
+
+}
