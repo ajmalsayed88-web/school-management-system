@@ -165,6 +165,30 @@ class PlatformTenancySchemaTest extends TestCase
     }
 
 
+    public function test_school_application_page_renders_and_form_submission_stays_pending(): void
+    {
+        $this->get('/apply')
+            ->assertOk()
+            ->assertSee('Apply to register your school')
+            ->assertSee('school-applications.store');
+
+        $this->from('/apply')->post('/school-applications', [
+            'applicant_name' => 'Hina Malik',
+            'applicant_email' => 'hina@example.com',
+            'applicant_phone' => '03001234567',
+            'school_name' => 'Hina Public School',
+        ])->assertRedirect('/apply')
+          ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('school_applications', [
+            'applicant_email' => 'hina@example.com',
+            'school_name' => 'Hina Public School',
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseCount('schools', 0);
+        $this->assertDatabaseCount('users', 0);
+    }
+
     public function test_public_school_application_endpoint_creates_pending_application(): void
     {
         $response = $this->postJson('/school-applications', [
