@@ -811,4 +811,69 @@ class PlatformTenancySchemaTest extends TestCase
     }
 
 
+
+    public function test_school_owner_can_edit_and_deactivate_student_without_deleting_record(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Student Lifecycle Academy', 'slug' => 'student-lifecycle-academy', 'status' => 'active']);
+        $branch = Branch::create(['school_id' => $school->id, 'name' => 'Main', 'code' => 'MAIN']);
+        SchoolMembership::create(['user_id' => $owner->id, 'school_id' => $school->id, 'role' => 'school_owner', 'is_active' => true]);
+        $student = \App\Models\Student::create([
+            'school_id' => $school->id, 'branch_id' => $branch->id,
+            'admission_number' => 'LIFE-001', 'full_name' => 'Old Name',
+        ]);
+
+        $this->actingAs($owner)->put(route('schools.students.update', [$school, $student]), [
+            'admission_number' => 'LIFE-001', 'full_name' => 'Updated Name',
+            'guardian_name' => 'Updated Guardian', 'branch_id' => $branch->id,
+        ])->assertRedirect(route('schools.students.index', $school));
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id, 'full_name' => 'Updated Name',
+            'guardian_name' => 'Updated Guardian', 'updated_by' => $owner->id,
+        ]);
+
+        $this->actingAs($owner)->post(route('schools.students.deactivate', [$school, $student]))
+            ->assertRedirect(route('schools.students.index', $school));
+
+        $this->assertDatabaseHas('students', ['id' => $student->id, 'status' => 'inactive']);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'school.student.updated', 'subject_id' => (string) $student->id]);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'school.student.deactivated', 'subject_id' => (string) $student->id]);
+    }
+
+    public function test_student_search_and_branch_filters_do_not_leak_other_branch_records(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Student Search Academy', 'slug' => 'student-search-academy', 'status' => 'active']);
+        $north = Branch::create(['school_id' => $school->id, 'name' => 'North', 'code' => 'NORTH']);
+        $south = Branch::create(['school_id' => $school->id, 'name' => 'South', 'code' => 'SOUTH']);
+        SchoolMembership::create(['user_id' => $owner->id, 'school_id' => $school->id, 'role' => 'school_owner', 'is_active' => true]);
+        \App\Models\Student::create(['school_id' => $school->id, 'branch_id' => $north->id, 'admission_number' => 'N-100', 'full_name' => 'Nadia Khan']);
+        \App\Models\Student::create(['school_id' => $school->id, 'branch_id' => $south->id, 'admission_number' => 'S-200', 'full_name' => 'Sadia Khan']);
+
+        $this->actingAs($owner)->get(route('schools.students.index', [$school, 'q' => 'Nadia']))
+            ->assertOk()->assertSee('Nadia Khan')->assertDontSee('Sadia Khan');
+
+        $this->actingAs($owner)->get(route('schools.students.index', [$school, 'branch_id' => $north->id]))
+            ->assertOk()->assertSee('Nadia Khan')->assertDontSee('Sadia Khan');
+    }
+
+    public function test_branch_staff_cannot_edit_or_deactivate_student_from_another_branch(): void
+    {
+        $teacher = User::factory()->create();
+        $school = School::create(['name' => 'Student Edit Scope Academy', 'slug' => 'student-edit-scope-academy', 'status' => 'active']);
+        $assigned = Branch::create(['school_id' => $school->id, 'name' => 'Assigned', 'code' => 'ASSIGNED']);
+        $other = Branch::create(['school_id' => $school->id, 'name' => 'Other', 'code' => 'OTHER']);
+        SchoolMembership::create(['user_id' => $teacher->id, 'school_id' => $school->id, 'branch_id' => $assigned->id, 'role' => 'teacher', 'is_active' => true]);
+        $student = \App\Models\Student::create(['school_id' => $school->id, 'branch_id' => $other->id, 'admission_number' => 'OTHER-1', 'full_name' => 'Other Branch Student']);
+
+        $this->actingAs($teacher)->get(route('schools.students.edit', [$school, $student]))->assertForbidden();
+        $this->actingAs($teacher)->put(route('schools.students.update', [$school, $student]), [
+            'admission_number' => 'OTHER-1', 'full_name' => 'Tampered', 'branch_id' => $assigned->id,
+        ])->assertForbidden();
+        $this->actingAs($teacher)->post(route('schools.students.deactivate', [$school, $student]))->assertForbidden();
+
+        $this->assertDatabaseHas('students', ['id' => $student->id, 'full_name' => 'Other Branch Student', 'status' => 'active']);
+    }
+
 }
