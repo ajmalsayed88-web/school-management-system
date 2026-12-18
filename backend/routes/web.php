@@ -46,6 +46,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/schools/{school}/staff', [StaffMembershipController::class, 'store'])->name('schools.staff.store');
     Route::put('/schools/{school}/staff/{membership}', [StaffMembershipController::class, 'update'])->name('schools.staff.update');
     Route::post('/schools/{school}/staff/{membership}/deactivate', [StaffMembershipController::class, 'deactivate'])->name('schools.staff.deactivate');
+    Route::get('/schools/{school}/students', [StudentController::class, 'index'])->name('schools.students.index');
+    Route::post('/schools/{school}/students', [StudentController::class, 'store'])->name('schools.students.store');
 });
 
 Route::get('/apply', [SchoolApplicationController::class, 'create'])->name('school-applications.create');
