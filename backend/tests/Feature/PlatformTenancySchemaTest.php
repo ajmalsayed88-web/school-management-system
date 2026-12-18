@@ -14,6 +14,9 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Auth\Notifications\ResetPassword;
 use LogicException;
 use Tests\TestCase;
 
@@ -275,6 +278,49 @@ class PlatformTenancySchemaTest extends TestCase
 
         $response->assertRedirect(route('login'));
         $this->assertGuest();
+    }
+
+
+    public function test_forgot_password_sends_a_reset_notification_to_existing_account(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+
+        $this->post(route('password.email'), ['email' => 'RESET@example.com'])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        Notification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_password_reset_token_changes_password_and_cannot_be_reused(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'owner@example.com']);
+
+        $this->post(route('password.email'), ['email' => $user->email])->assertRedirect();
+        $notification = Notification::sent($user, ResetPassword::class)->first();
+        $this->assertNotNull($notification);
+
+        $response = $this->post(route('password.update'), [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'New-Secure-Password-42!',
+            'password_confirmation' => 'New-Secure-Password-42!',
+        ]);
+
+        $response->assertRedirect(route('login'));
+        $this->assertTrue(Hash::check('New-Secure-Password-42!', $user->fresh()->password));
+
+        $this->from(route('password.request'))
+            ->post(route('password.update'), [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'Another-Secure-Password-43!',
+                'password_confirmation' => 'Another-Secure-Password-43!',
+            ])
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHasErrors('email');
     }
 
 }
