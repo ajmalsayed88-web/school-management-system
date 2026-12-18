@@ -95,6 +95,7 @@ class PlatformTenancySchemaTest extends TestCase
 
     public function test_only_platform_admin_can_approve_and_approval_creates_owner_membership(): void
     {
+        Notification::fake();
         $workflow = app(SchoolApplicationWorkflow::class);
         $application = $workflow->submit([
             'applicant_name' => 'Ayesha Khan',
@@ -123,6 +124,7 @@ class PlatformTenancySchemaTest extends TestCase
             'is_active' => 1,
         ]);
         $this->assertDatabaseHas('audit_logs', ['event' => 'school.application.approved']);
+        Notification::assertSentTo(User::findOrFail($school->owner_user_id), VerifyEmail::class);
     }
 
     public function test_platform_admin_cannot_approve_their_own_application(): void
@@ -321,6 +323,47 @@ class PlatformTenancySchemaTest extends TestCase
             ])
             ->assertRedirect(route('password.request'))
             ->assertSessionHasErrors('email');
+    }
+
+
+    public function test_unverified_users_are_redirected_from_dashboard_to_verification_notice(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('verification.notice'));
+
+        $this->actingAs($user)
+            ->get(route('verification.notice'))
+            ->assertOk()
+            ->assertSee('Verify your email address');
+    }
+
+    public function test_user_can_resend_and_complete_signed_email_verification(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)
+            ->post(route('verification.send'))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        $this->actingAs($user)
+            ->get($verificationUrl)
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('status');
+
+        $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
 }
