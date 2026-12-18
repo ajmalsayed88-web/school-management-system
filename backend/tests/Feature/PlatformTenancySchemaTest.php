@@ -6,6 +6,10 @@ use App\Models\AuditLog;
 use App\Models\Branch;
 use App\Models\School;
 use App\Models\SchoolMembership;
+use App\Models\SchoolApplication;
+use App\Models\PlatformAdmin;
+use App\Services\SchoolApplicationWorkflow;
+use Illuminate\Auth\Access\AuthorizationException;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -71,4 +75,85 @@ class PlatformTenancySchemaTest extends TestCase
             $this->assertSame('Audit log entries are append-only.', $exception->getMessage());
         }
     }
+
+    public function test_school_application_stays_pending_until_super_admin_approval(): void
+    {
+        $workflow = app(SchoolApplicationWorkflow::class);
+        $application = $workflow->submit([
+            'applicant_name' => 'Ayesha Khan',
+            'applicant_email' => 'AYESHA@example.com',
+            'school_name' => 'North Star School',
+        ]);
+
+        $this->assertSame('pending', $application->status);
+        $this->assertDatabaseCount('schools', 0);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_only_platform_admin_can_approve_and_approval_creates_owner_membership(): void
+    {
+        $workflow = app(SchoolApplicationWorkflow::class);
+        $application = $workflow->submit([
+            'applicant_name' => 'Ayesha Khan',
+            'applicant_email' => 'ayesha@example.com',
+            'school_name' => 'North Star School',
+        ]);
+        $ordinaryUser = User::factory()->create();
+
+        try {
+            $workflow->approve($application, $ordinaryUser);
+            $this->fail('A non-admin must not approve a school.');
+        } catch (AuthorizationException $exception) {
+            $this->assertSame('Only a Platform Super Admin can review school applications.', $exception->getMessage());
+        }
+
+        $admin = User::factory()->create();
+        PlatformAdmin::create(['user_id' => $admin->id]);
+        $school = $workflow->approve($application, $admin);
+
+        $this->assertSame('active', $school->status);
+        $this->assertSame('approved', $application->fresh()->status);
+        $this->assertDatabaseHas('school_user', [
+            'user_id' => $school->owner_user_id,
+            'school_id' => $school->id,
+            'role' => 'school_owner',
+            'is_active' => 1,
+        ]);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'school.application.approved']);
+    }
+
+    public function test_platform_admin_cannot_approve_their_own_application(): void
+    {
+        $workflow = app(SchoolApplicationWorkflow::class);
+        $admin = User::factory()->create(['email' => 'admin@example.com']);
+        PlatformAdmin::create(['user_id' => $admin->id]);
+        $application = $workflow->submit([
+            'applicant_name' => 'Admin',
+            'applicant_email' => 'ADMIN@example.com',
+            'school_name' => 'Admin School',
+        ]);
+
+        $this->expectException(AuthorizationException::class);
+        $workflow->approve($application, $admin);
+    }
+
+    public function test_platform_admin_can_reject_application_with_reason(): void
+    {
+        $workflow = app(SchoolApplicationWorkflow::class);
+        $admin = User::factory()->create();
+        PlatformAdmin::create(['user_id' => $admin->id]);
+        $application = $workflow->submit([
+            'applicant_name' => 'Bilal',
+            'applicant_email' => 'bilal@example.com',
+            'school_name' => 'Rejected School',
+        ]);
+
+        $rejected = $workflow->reject($application, $admin, 'Please provide school registration documents.');
+
+        $this->assertSame('rejected', $rejected->status);
+        $this->assertSame('Please provide school registration documents.', $rejected->decision_reason);
+        $this->assertDatabaseCount('schools', 0);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'school.application.rejected']);
+    }
+
 }
