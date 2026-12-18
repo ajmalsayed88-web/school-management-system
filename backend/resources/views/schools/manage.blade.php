@@ -43,6 +43,12 @@
     </section>
 
     <section class="panel">
+        <h2>Student register</h2>
+        <p>Register students under this school and their assigned branches.</p>
+        <p><a href="{{ route('schools.students.index', $school) }}">Open student register</a></p>
+    </section>
+
+    <section class="panel">
         <h2>Branches ({{ $branches->count() }})</h2>
         @forelse ($branches as $branch)
             <div class="branch">
