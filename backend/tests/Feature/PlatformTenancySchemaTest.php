@@ -271,10 +271,10 @@ class PlatformTenancySchemaTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)
-            ->post('/logout')
-            ->assertRedirect(route('login'))
-            ->assertGuest();
+        $response = $this->actingAs($user)->post('/logout');
+
+        $response->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
 }
