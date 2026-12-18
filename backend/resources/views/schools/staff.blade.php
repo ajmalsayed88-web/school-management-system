@@ -44,7 +44,7 @@
             <div class="member">
                 <strong>{{ $user->name }}</strong> · {{ $user->email }}
                 <p class="muted">{{ str_replace('_',' ',$member->role) }} · {{ $member->branch?->name ?? 'School-wide' }} · {{ $member->is_active ? 'Active' : 'Inactive' }}</p>
-                @if ($member->role !== 'school_owner')
+                @if ($member->role !== 'school_owner' && ($member->role !== 'school_admin' || auth()->user()->schoolMemberships()->where('school_id', $school->id)->where('role', 'school_owner')->where('is_active', true)->exists()))
                     <form method="POST" action="{{ route('schools.staff.update', [$school, $member]) }}">@csrf @method('PUT')
                         <div class="grid">
                             <div><label>Role</label><select name="role">
