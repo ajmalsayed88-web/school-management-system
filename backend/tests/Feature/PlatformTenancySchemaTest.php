@@ -567,4 +567,130 @@ class PlatformTenancySchemaTest extends TestCase
         $this->assertDatabaseCount('branches', 1);
     }
 
+
+    public function test_school_owner_can_grant_verified_user_a_branch_scoped_role(): void
+    {
+        $owner = User::factory()->create();
+        $staff = User::factory()->create(['email' => 'teacher@example.com']);
+        $school = School::create(['name' => 'Staff Academy', 'slug' => 'staff-academy', 'status' => 'active']);
+        $branch = Branch::create(['school_id' => $school->id, 'name' => 'Main Campus', 'code' => 'MAIN']);
+        SchoolMembership::create([
+            'user_id' => $owner->id, 'school_id' => $school->id,
+            'role' => 'school_owner', 'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)->post(route('schools.staff.store', $school), [
+            'email' => 'TEACHER@example.com', 'role' => 'teacher', 'branch_id' => $branch->id,
+        ])->assertRedirect(route('schools.staff.index', $school));
+
+        $this->assertDatabaseHas('school_user', [
+            'user_id' => $staff->id, 'school_id' => $school->id,
+            'branch_id' => $branch->id, 'role' => 'teacher', 'is_active' => 1,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'school_id' => $school->id, 'event' => 'school.membership.activated',
+        ]);
+    }
+
+    public function test_staff_access_requires_existing_verified_account_and_active_school_branch(): void
+    {
+        $owner = User::factory()->create();
+        $unverified = User::factory()->unverified()->create(['email' => 'unverified@example.com']);
+        $school = School::create(['name' => 'Verified Academy', 'slug' => 'verified-academy', 'status' => 'active']);
+        $otherSchool = School::create(['name' => 'Another Academy', 'slug' => 'another-academy', 'status' => 'active']);
+        $foreignBranch = Branch::create(['school_id' => $otherSchool->id, 'name' => 'Foreign', 'code' => 'FOREIGN']);
+        SchoolMembership::create([
+            'user_id' => $owner->id, 'school_id' => $school->id,
+            'role' => 'school_owner', 'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)->from(route('schools.staff.index', $school))
+            ->post(route('schools.staff.store', $school), [
+                'email' => 'missing@example.com', 'role' => 'teacher',
+            ])->assertSessionHasErrors('email');
+
+        $this->actingAs($owner)->from(route('schools.staff.index', $school))
+            ->post(route('schools.staff.store', $school), [
+                'email' => $unverified->email, 'role' => 'teacher',
+            ])->assertSessionHasErrors('email');
+
+        $this->actingAs($owner)->post(route('schools.staff.store', $school), [
+            'email' => User::factory()->create()->email, 'role' => 'teacher', 'branch_id' => $foreignBranch->id,
+        ])->assertStatus(422);
+
+        $this->assertDatabaseCount('school_user', 1);
+    }
+
+    public function test_school_admin_cannot_appoint_another_school_admin(): void
+    {
+        $admin = User::factory()->create();
+        $newUser = User::factory()->create();
+        $school = School::create(['name' => 'Admin Academy', 'slug' => 'admin-academy', 'status' => 'active']);
+        SchoolMembership::create([
+            'user_id' => $admin->id, 'school_id' => $school->id,
+            'role' => 'school_admin', 'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->post(route('schools.staff.store', $school), [
+            'email' => $newUser->email, 'role' => 'school_admin',
+        ])->assertForbidden();
+
+        $this->assertDatabaseCount('school_user', 1);
+    }
+
+    public function test_school_owner_can_update_and_deactivate_staff_without_deleting_membership(): void
+    {
+        $owner = User::factory()->create();
+        $staff = User::factory()->create();
+        $school = School::create(['name' => 'Team Academy', 'slug' => 'team-academy', 'status' => 'active']);
+        $branch = Branch::create(['school_id' => $school->id, 'name' => 'East', 'code' => 'EAST']);
+        $membership = SchoolMembership::create([
+            'user_id' => $staff->id, 'school_id' => $school->id,
+            'role' => 'teacher', 'is_active' => true,
+        ]);
+        SchoolMembership::create([
+            'user_id' => $owner->id, 'school_id' => $school->id,
+            'role' => 'school_owner', 'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)->put(route('schools.staff.update', [$school, $membership]), [
+            'role' => 'accountant', 'branch_id' => $branch->id,
+        ])->assertRedirect(route('schools.staff.index', $school));
+
+        $this->assertDatabaseHas('school_user', [
+            'id' => $membership->id, 'role' => 'accountant', 'branch_id' => $branch->id, 'is_active' => 1,
+        ]);
+
+        $this->actingAs($owner)->post(route('schools.staff.deactivate', [$school, $membership]))
+            ->assertRedirect(route('schools.staff.index', $school));
+
+        $this->assertDatabaseHas('school_user', [
+            'id' => $membership->id, 'is_active' => 0,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'school_id' => $school->id, 'event' => 'school.membership.deactivated',
+        ]);
+    }
+
+    public function test_school_owner_membership_cannot_be_modified_or_deactivated_by_staff_tools(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Protected Academy', 'slug' => 'protected-academy', 'status' => 'active']);
+        $ownerMembership = SchoolMembership::create([
+            'user_id' => $owner->id, 'school_id' => $school->id,
+            'role' => 'school_owner', 'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)->put(route('schools.staff.update', [$school, $ownerMembership]), [
+            'role' => 'teacher',
+        ])->assertForbidden();
+
+        $this->actingAs($owner)->post(route('schools.staff.deactivate', [$school, $ownerMembership]))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('school_user', [
+            'id' => $ownerMembership->id, 'role' => 'school_owner', 'is_active' => 1,
+        ]);
+    }
+
 }
