@@ -90,6 +90,7 @@ class StudentController extends Controller
             ->first();
 
         abort_unless($membership, 403, 'You do not have access to this school.');
+        abort_unless(in_array($membership->role, ['school_owner', 'school_admin', 'principal', 'receptionist', 'teacher'], true), 403, 'Your role does not include student register access.');
 
         if ($membership->branch_id !== null) {
             $branchIsActive = Branch::query()
