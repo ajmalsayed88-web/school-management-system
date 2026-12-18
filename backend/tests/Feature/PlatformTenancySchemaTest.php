@@ -170,7 +170,7 @@ class PlatformTenancySchemaTest extends TestCase
         $this->get('/apply')
             ->assertOk()
             ->assertSee('Apply to register your school')
-            ->assertSee('school-applications.store');
+            ->assertSee('/school-applications');
 
         $this->from('/apply')->post('/school-applications', [
             'applicant_name' => 'Hina Malik',
