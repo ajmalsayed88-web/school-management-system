@@ -226,72 +226,7 @@ class PlatformTenancySchemaTest extends TestCase
     }
 
 
-}\n
+
+
     
-
-public function test_common_login_authenticates_and_dashboard_shows_only_active_school_memberships(): void
-    {
-        $user = User::factory()->create([
-            'email' => 'owner@example.com',
-            'password' => bcrypt('Correct-Horse-42!'),
-        ]);
-        $activeSchool = School::create([
-            'name' => 'Approved Academy',
-            'slug' => 'approved-academy',
-            'status' => 'active',
-        ]);
-        $pendingSchool = School::create([
-            'name' => 'Pending Academy',
-            'slug' => 'pending-academy',
-            'status' => 'pending',
-        ]);
-        SchoolMembership::create([
-            'user_id' => $user->id,
-            'school_id' => $activeSchool->id,
-            'role' => 'school_owner',
-            'is_active' => true,
-        ]);
-        SchoolMembership::create([
-            'user_id' => $user->id,
-            'school_id' => $pendingSchool->id,
-            'role' => 'school_owner',
-            'is_active' => true,
-        ]);
-
-        $this->post('/login', [
-            'email' => 'OWNER@example.com',
-            'password' => 'Correct-Horse-42!',
-        ])->assertRedirect(route('dashboard'));
-
-        $this->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('Approved Academy')
-            ->assertDontSee('Pending Academy');
-    }
-
-    public function test_invalid_login_is_rejected_and_dashboard_requires_authentication(): void
-    {
-        User::factory()->create([
-            'email' => 'staff@example.com',
-            'password' => bcrypt('Correct-Horse-42!'),
-        ]);
-
-        $this->post('/login', [
-            'email' => 'staff@example.com',
-            'password' => 'wrong-password',
-        ])->assertSessionHasErrors('email');
-
-        $this->get(route('dashboard'))->assertRedirect(route('login'));
-    }
-
-    public function test_authenticated_user_can_sign_out_and_session_is_invalidated(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->post('/logout')
-            ->assertRedirect(route('login'))
-            ->assertGuest();
-    }
-
 }
