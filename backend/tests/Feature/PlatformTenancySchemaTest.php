@@ -207,6 +207,81 @@ class PlatformTenancySchemaTest extends TestCase
         ]);
     }
 
+    public function test_platform_admin_can_view_browser_review_dashboard_and_see_pending_applications(): void
+    {
+        $application = SchoolApplication::create([
+            'applicant_name' => 'Maryam Ali',
+            'applicant_email' => 'maryam@example.com',
+            'school_name' => 'Green Valley School',
+            'status' => 'pending',
+        ]);
+        $admin = User::factory()->create();
+        PlatformAdmin::create(['user_id' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->get('/platform/school-applications')
+            ->assertOk()
+            ->assertSee('Pending school applications')
+            ->assertSee('Green Valley School')
+            ->assertSee('maryam@example.com')
+            ->assertSee('/platform/school-applications/'.$application->id.'/approve');
+    }
+
+    public function test_platform_admin_can_approve_from_browser_dashboard(): void
+    {
+        Notification::fake();
+        $application = SchoolApplication::create([
+            'applicant_name' => 'Nadia Khan',
+            'applicant_email' => 'nadia@example.com',
+            'school_name' => 'New Horizon School',
+            'status' => 'pending',
+        ]);
+        $admin = User::factory()->create();
+        PlatformAdmin::create(['user_id' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->from('/platform/school-applications')
+            ->post('/platform/school-applications/'.$application->id.'/approve')
+            ->assertRedirect('/platform/school-applications')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('schools', [
+            'name' => 'New Horizon School',
+            'status' => 'active',
+        ]);
+        $this->assertDatabaseHas('school_applications', [
+            'id' => $application->id,
+            'status' => 'approved',
+        ]);
+    }
+
+    public function test_platform_admin_can_reject_from_browser_dashboard_with_reason(): void
+    {
+        $application = SchoolApplication::create([
+            'applicant_name' => 'Omar Shah',
+            'applicant_email' => 'omar@example.com',
+            'school_name' => 'Rejected Academy',
+            'status' => 'pending',
+        ]);
+        $admin = User::factory()->create();
+        PlatformAdmin::create(['user_id' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->from('/platform/school-applications')
+            ->post('/platform/school-applications/'.$application->id.'/reject', [
+                'reason' => 'Please submit the required registration documents.',
+            ])
+            ->assertRedirect('/platform/school-applications')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('school_applications', [
+            'id' => $application->id,
+            'status' => 'rejected',
+            'decision_reason' => 'Please submit the required registration documents.',
+        ]);
+        $this->assertDatabaseCount('schools', 0);
+    }
+
     public function test_school_application_review_routes_require_platform_admin(): void
     {
         $application = SchoolApplication::create([
