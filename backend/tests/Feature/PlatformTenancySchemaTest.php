@@ -697,7 +697,7 @@ class PlatformTenancySchemaTest extends TestCase
     public function test_school_wide_admin_can_view_staff_but_branch_staff_cannot(): void
     {
         $admin = User::factory()->create();
-        $branchStaff = User::factory()->create();
+        $branchStaff = User::factory()->create(['email' => 'branch.teacher@example.com']);
         $school = School::create(['name' => 'Access Academy', 'slug' => 'access-academy', 'status' => 'active']);
         $branch = Branch::create(['school_id' => $school->id, 'name' => 'West', 'code' => 'WEST']);
         SchoolMembership::create([
@@ -710,7 +710,7 @@ class PlatformTenancySchemaTest extends TestCase
         ]);
 
         $this->actingAs($admin)->get(route('schools.staff.index', $school))
-            ->assertOk()->assertSee('Staff and access')->assertSee('teacher@example.com', false);
+            ->assertOk()->assertSee('Staff and access')->assertSee('branch.teacher@example.com');
 
         $this->actingAs($branchStaff)->get(route('schools.staff.index', $school))
             ->assertForbidden();
