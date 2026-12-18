@@ -37,6 +37,12 @@
     </section>
 
     <section class="panel">
+        <h2>Staff and permissions</h2>
+        <p>Grant existing verified users access to this school and assign their role and branch.</p>
+        <p><a href="{{ route('schools.staff.index', $school) }}">Manage staff and roles</a></p>
+    </section>
+
+    <section class="panel">
         <h2>Branches ({{ $branches->count() }})</h2>
         @forelse ($branches as $branch)
             <div class="branch">
