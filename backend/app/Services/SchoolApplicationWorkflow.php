@@ -11,6 +11,8 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -40,7 +42,7 @@ class SchoolApplicationWorkflow
     {
         $this->ensurePlatformAdmin($reviewer);
 
-        return DB::transaction(function () use ($application, $reviewer): School {
+        $school = DB::transaction(function () use ($application, $reviewer): School {
             $application = SchoolApplication::query()->lockForUpdate()->findOrFail($application->id);
 
             if ($application->status !== 'pending') {
@@ -109,6 +111,13 @@ class SchoolApplicationWorkflow
 
             return $school;
         });
+
+        $owner = User::query()->findOrFail($school->owner_user_id);
+        if (! $owner->hasVerifiedEmail()) {
+            $owner->sendEmailVerificationNotification();
+        }
+
+        return $school;
     }
 
     public function reject(SchoolApplication $application, User $reviewer, string $reason): SchoolApplication
