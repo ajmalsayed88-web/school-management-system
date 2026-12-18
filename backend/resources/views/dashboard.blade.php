@@ -30,6 +30,9 @@
                 <div class="muted">{{ str_replace('_', ' ', $membership->role) }}
                     @if ($membership->branch) · {{ $membership->branch->name }} @endif
                 </div>
+                @if (in_array($membership->role, ['school_owner', 'school_admin'], true) && ! $membership->branch)
+                    <p><a href="{{ route('schools.manage', $membership->school) }}">Manage school and branches</a></p>
+                @endif
             </div>
         @empty
             <p class="muted">No active school access is currently assigned to this account.</p>
