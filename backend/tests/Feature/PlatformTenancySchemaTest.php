@@ -156,4 +156,48 @@ class PlatformTenancySchemaTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['event' => 'school.application.rejected']);
     }
 
+
+    public function test_public_school_application_endpoint_creates_pending_application(): void
+    {
+        $response = $this->postJson('/school-applications', [
+            'applicant_name' => 'Sara Ahmed',
+            'applicant_email' => 'sara@example.com',
+            'school_name' => 'Crescent School',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('application.status', 'pending');
+
+        $this->assertDatabaseCount('schools', 0);
+        $this->assertDatabaseHas('school_applications', [
+            'applicant_email' => 'sara@example.com',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_school_application_review_routes_require_platform_admin(): void
+    {
+        $application = SchoolApplication::create([
+            'applicant_name' => 'Usman',
+            'applicant_email' => 'usman@example.com',
+            'school_name' => 'City School',
+            'status' => 'pending',
+        ]);
+
+        $this->getJson('/platform/school-applications')->assertUnauthorized();
+
+        $ordinaryUser = User::factory()->create();
+        $this->actingAs($ordinaryUser)
+            ->getJson('/platform/school-applications')
+            ->assertForbidden();
+
+        $admin = User::factory()->create();
+        PlatformAdmin::create(['user_id' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->getJson('/platform/school-applications')
+            ->assertOk()
+            ->assertJsonPath('applications.0.id', $application->id);
+    }
+
 }
