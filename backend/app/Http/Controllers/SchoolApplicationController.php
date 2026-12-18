@@ -6,12 +6,25 @@ use App\Models\SchoolApplication;
 use App\Services\SchoolApplicationWorkflow;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class SchoolApplicationController extends Controller
 {
-    public function store(Request $request, SchoolApplicationWorkflow $workflow): JsonResponse
+    public function create(): View
+    {
+        return view('school-applications.create');
+    }
+
+    public function store(Request $request, SchoolApplicationWorkflow $workflow): JsonResponse|RedirectResponse
     {
         $application = $workflow->submit($request->all());
+
+        if (! $request->expectsJson()) {
+            return redirect()
+                ->route('school-applications.create')
+                ->with('status', 'Your application has been submitted. It will remain pending until reviewed by a Platform Super Admin.');
+        }
 
         return response()->json([
             'message' => 'Your school application has been submitted for review.',
