@@ -19,14 +19,16 @@ class PlatformTenancySchemaTest extends TestCase
 
     public function test_platform_tenancy_tables_are_created(): void
     {
-        $this->assertTrue(Schema::hasTables([
+        foreach ([
             'schools',
             'school_applications',
             'branches',
             'school_user',
             'platform_admins',
             'audit_logs',
-        ]));
+        ] as $table) {
+            $this->assertTrue(Schema::hasTable($table), "Expected table [{$table}] to exist.");
+        }
     }
 
     public function test_membership_cannot_be_assigned_to_another_schools_branch(): void
