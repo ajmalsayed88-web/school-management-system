@@ -1,19 +1,19 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\AuditLog;
-use App\\Models\\PlatformAdmin;
-use App\\Models\\School;
-use App\\Models\\SchoolApplication;
-use App\\Models\\SchoolMembership;
-use App\\Models\\User;
-use Illuminate\\Auth\\Access\\AuthorizationException;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Hash;
-use Illuminate\\Support\\Facades\\Validator;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\AuditLog;
+use App\Models\PlatformAdmin;
+use App\Models\School;
+use App\Models\SchoolApplication;
+use App\Models\SchoolMembership;
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class SchoolApplicationWorkflow
 {
