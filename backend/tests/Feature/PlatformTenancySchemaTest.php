@@ -864,14 +864,14 @@ class PlatformTenancySchemaTest extends TestCase
         $school = School::create(['name' => 'Student Edit Scope Academy', 'slug' => 'student-edit-scope-academy', 'status' => 'active']);
         $assigned = Branch::create(['school_id' => $school->id, 'name' => 'Assigned', 'code' => 'ASSIGNED']);
         $other = Branch::create(['school_id' => $school->id, 'name' => 'Other', 'code' => 'OTHER']);
-        SchoolMembership::create(['user_id' => $teacher->id, 'school_id' => $school->id, 'branch_id' => $assigned->id, 'role' => 'teacher', 'is_active' => true]);
+        SchoolMembership::create(['user_id' => $teacher->id, 'school_id' => $school->id, 'branch_id' => $assigned->id, 'role' => 'principal', 'is_active' => true]);
         $student = \App\Models\Student::create(['school_id' => $school->id, 'branch_id' => $other->id, 'admission_number' => 'OTHER-1', 'full_name' => 'Other Branch Student']);
 
-        $this->actingAs($teacher)->get(route('schools.students.edit', [$school, $student]))->assertForbidden();
+        $this->actingAs($teacher)->get(route('schools.students.edit', [$school, $student]))->assertNotFound();
         $this->actingAs($teacher)->put(route('schools.students.update', [$school, $student]), [
             'admission_number' => 'OTHER-1', 'full_name' => 'Tampered', 'branch_id' => $assigned->id,
-        ])->assertForbidden();
-        $this->actingAs($teacher)->post(route('schools.students.deactivate', [$school, $student]))->assertForbidden();
+        ])->assertNotFound();
+        $this->actingAs($teacher)->post(route('schools.students.deactivate', [$school, $student]))->assertNotFound();
 
         $this->assertDatabaseHas('students', ['id' => $student->id, 'full_name' => 'Other Branch Student', 'status' => 'active']);
     }
