@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SchoolManagementController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\SchoolApplicationController;
@@ -35,6 +36,11 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('/schools/{school}/manage', [SchoolManagementController::class, 'show'])->name('schools.manage');
+    Route::post('/schools/{school}/branches', [SchoolManagementController::class, 'storeBranch'])->name('schools.branches.store');
+    Route::put('/schools/{school}/branches/{branch}', [SchoolManagementController::class, 'updateBranch'])->name('schools.branches.update');
+    Route::post('/schools/{school}/branches/{branch}/deactivate', [SchoolManagementController::class, 'deactivateBranch'])->name('schools.branches.deactivate');
 });
 
 Route::get('/apply', [SchoolApplicationController::class, 'create'])->name('school-applications.create');
