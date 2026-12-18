@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\AuditLog;
-use App\\Models\\PlatformAdmin;
-use App\\Models\\User;
-use Illuminate\\Console\\Command;
-use Illuminate\\Support\\Str;
+use App\Models\AuditLog;
+use App\Models\PlatformAdmin;
+use App\Models\User;
+use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 class GrantPlatformAdmin extends Command
 {
