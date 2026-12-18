@@ -48,12 +48,22 @@ class StaffMembershipController extends Controller
             return back()->withErrors(['email' => 'An existing account with a verified email address is required.'])->withInput();
         }
 
+        if ($data['role'] === 'school_admin' && ! empty($data['branch_id'])) {
+            return back()->withErrors(['branch_id' => 'A school administrator must have school-wide access.'])->withInput();
+        }
+
         $branch = $this->validatedBranch($school, $data['branch_id'] ?? null);
         $membership = SchoolMembership::firstOrNew([
             'user_id' => $user->id,
             'school_id' => $school->id,
         ]);
 
+        if ($membership->exists && $membership->role === 'school_owner') {
+            abort(403, 'The school owner membership cannot be reassigned.');
+        }
+        if ($membership->exists && $actorRole !== 'school_owner' && $membership->role === 'school_admin') {
+            abort(403, 'Only the school owner can manage a school administrator.');
+        }
         if ($membership->exists && $membership->is_active) {
             return back()->withErrors(['email' => 'This user already has active access to this school.'])->withInput();
         }
@@ -81,6 +91,10 @@ class StaffMembershipController extends Controller
         ]);
         if ($actorRole !== 'school_owner' && $data['role'] === 'school_admin') {
             abort(403, 'Only the school owner can appoint a school administrator.');
+        }
+
+        if ($data['role'] === 'school_admin' && ! empty($data['branch_id'])) {
+            return back()->withErrors(['branch_id' => 'A school administrator must have school-wide access.'])->withInput();
         }
 
         $branch = $this->validatedBranch($school, $data['branch_id'] ?? null);
