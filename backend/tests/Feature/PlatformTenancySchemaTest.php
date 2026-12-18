@@ -35,6 +35,7 @@ class PlatformTenancySchemaTest extends TestCase
             'school_user',
             'platform_admins',
             'audit_logs',
+            'students',
         ] as $table) {
             $this->assertTrue(Schema::hasTable($table), "Expected table [{$table}] to exist.");
         }
