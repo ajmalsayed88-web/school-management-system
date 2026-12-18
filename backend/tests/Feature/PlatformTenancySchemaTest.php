@@ -468,4 +468,103 @@ class PlatformTenancySchemaTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
+
+    public function test_school_owner_can_manage_only_their_own_school_branches(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Owner School', 'slug' => 'owner-school', 'status' => 'active']);
+        $otherSchool = School::create(['name' => 'Other School', 'slug' => 'other-school', 'status' => 'active']);
+        SchoolMembership::create([
+            'user_id' => $owner->id, 'school_id' => $school->id,
+            'role' => 'school_owner', 'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)->get(route('schools.manage', $school))
+            ->assertOk()->assertSee('Owner School')->assertSee('Add a branch');
+
+        $this->actingAs($owner)->get(route('schools.manage', $otherSchool))
+            ->assertForbidden();
+
+        $this->actingAs($owner)->post(route('schools.branches.store', $school), [
+            'name' => 'North Campus', 'code' => 'NORTH', 'phone' => '03001234567',
+            'address' => 'Main Road',
+        ])->assertRedirect(route('schools.manage', $school));
+
+        $this->assertDatabaseHas('branches', [
+            'school_id' => $school->id, 'name' => 'North Campus', 'code' => 'NORTH', 'is_active' => 1,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'school_id' => $school->id, 'event' => 'school.branch.created',
+        ]);
+    }
+
+    public function test_branch_scoped_staff_cannot_manage_school_or_branches(): void
+    {
+        $staff = User::factory()->create();
+        $school = School::create(['name' => 'Staff School', 'slug' => 'staff-school', 'status' => 'active']);
+        $branch = Branch::create(['school_id' => $school->id, 'name' => 'Assigned Branch', 'code' => 'ASSIGNED']);
+        SchoolMembership::create([
+            'user_id' => $staff->id, 'school_id' => $school->id, 'branch_id' => $branch->id,
+            'role' => 'school_admin', 'is_active' => true,
+        ]);
+
+        $this->actingAs($staff)->get(route('schools.manage', $school))->assertForbidden();
+        $this->actingAs($staff)->post(route('schools.branches.store', $school), [
+            'name' => 'Unauthorized Branch', 'code' => 'NOPE',
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('branches', ['school_id' => $school->id, 'code' => 'NOPE']);
+    }
+
+    public function test_branch_updates_are_school_scoped_and_deactivation_preserves_records(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Branch School', 'slug' => 'branch-school', 'status' => 'active']);
+        $otherSchool = School::create(['name' => 'Foreign School', 'slug' => 'foreign-school', 'status' => 'active']);
+        $branch = Branch::create(['school_id' => $school->id, 'name' => 'Central', 'code' => 'CENTRAL']);
+        $foreignBranch = Branch::create(['school_id' => $otherSchool->id, 'name' => 'Foreign', 'code' => 'FOREIGN']);
+        SchoolMembership::create([
+            'user_id' => $owner->id, 'school_id' => $school->id,
+            'role' => 'school_owner', 'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->put(route('schools.branches.update', [$school, $foreignBranch]), [
+                'name' => 'Tampered', 'code' => 'TAMPERED',
+            ])->assertNotFound();
+
+        $this->actingAs($owner)
+            ->post(route('schools.branches.deactivate', [$school, $branch]))
+            ->assertRedirect(route('schools.manage', $school));
+
+        $this->assertDatabaseHas('branches', [
+            'id' => $branch->id, 'school_id' => $school->id, 'is_active' => 0,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'school_id' => $school->id, 'branch_id' => $branch->id,
+            'event' => 'school.branch.deactivated',
+        ]);
+        $this->assertDatabaseHas('branches', ['id' => $foreignBranch->id, 'name' => 'Foreign']);
+    }
+
+    public function test_branch_code_must_be_unique_within_the_same_school(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Unique School', 'slug' => 'unique-school', 'status' => 'active']);
+        Branch::create(['school_id' => $school->id, 'name' => 'Existing', 'code' => 'DUPLICATE']);
+        SchoolMembership::create([
+            'user_id' => $owner->id, 'school_id' => $school->id,
+            'role' => 'school_owner', 'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->from(route('schools.manage', $school))
+            ->post(route('schools.branches.store', $school), [
+                'name' => 'Second Branch', 'code' => 'DUPLICATE',
+            ])->assertRedirect(route('schools.manage', $school))
+              ->assertSessionHasErrors('code');
+
+        $this->assertDatabaseCount('branches', 1);
+    }
+
 }
