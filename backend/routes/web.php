@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\SchoolApplicationController;
 use Illuminate\Support\Facades\Route;
 
