@@ -1,17 +1,17 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\AuditLog;
-use App\\Models\\Branch;
-use App\\Models\\School;
-use App\\Models\\SchoolMembership;
-use App\\Models\\User;
-use Illuminate\\Database\\QueryException;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\Schema;
+use App\Models\AuditLog;
+use App\Models\Branch;
+use App\Models\School;
+use App\Models\SchoolMembership;
+use App\Models\User;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use LogicException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 class PlatformTenancySchemaTest extends TestCase
 {
