@@ -42,7 +42,8 @@ class SchoolApplicationWorkflow
     {
         $this->ensurePlatformAdmin($reviewer);
 
-        $school = DB::transaction(function () use ($application, $reviewer): School {
+        $ownerCreated = false;
+        $school = DB::transaction(function () use ($application, $reviewer, &$ownerCreated): School {
             $application = SchoolApplication::query()->lockForUpdate()->findOrFail($application->id);
 
             if ($application->status !== 'pending') {
@@ -60,6 +61,7 @@ class SchoolApplicationWorkflow
                 ->first();
 
             if (! $owner) {
+                $ownerCreated = true;
                 $owner = User::create([
                     'name' => $application->applicant_name,
                     'email' => $application->applicant_email,
@@ -115,6 +117,9 @@ class SchoolApplicationWorkflow
         $owner = User::query()->findOrFail($school->owner_user_id);
         if (! $owner->hasVerifiedEmail()) {
             $owner->sendEmailVerificationNotification();
+        }
+        if ($ownerCreated) {
+            Password::sendResetLink(['email' => $owner->email]);
         }
 
         return $school;
