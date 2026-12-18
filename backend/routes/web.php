@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SchoolManagementController;
+use App\Http\Controllers\StaffMembershipController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\SchoolApplicationController;
@@ -41,6 +42,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/schools/{school}/branches', [SchoolManagementController::class, 'storeBranch'])->name('schools.branches.store');
     Route::put('/schools/{school}/branches/{branch}', [SchoolManagementController::class, 'updateBranch'])->name('schools.branches.update');
     Route::post('/schools/{school}/branches/{branch}/deactivate', [SchoolManagementController::class, 'deactivateBranch'])->name('schools.branches.deactivate');
+    Route::get('/schools/{school}/staff', [StaffMembershipController::class, 'index'])->name('schools.staff.index');
+    Route::post('/schools/{school}/staff', [StaffMembershipController::class, 'store'])->name('schools.staff.store');
+    Route::put('/schools/{school}/staff/{membership}', [StaffMembershipController::class, 'update'])->name('schools.staff.update');
+    Route::post('/schools/{school}/staff/{membership}/deactivate', [StaffMembershipController::class, 'deactivate'])->name('schools.staff.deactivate');
 });
 
 Route::get('/apply', [SchoolApplicationController::class, 'create'])->name('school-applications.create');
