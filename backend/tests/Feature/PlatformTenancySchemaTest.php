@@ -717,4 +717,98 @@ class PlatformTenancySchemaTest extends TestCase
             ->assertForbidden();
     }
 
+
+    public function test_school_owner_can_register_student_and_view_all_school_branches(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Student Academy', 'slug' => 'student-academy', 'status' => 'active']);
+        $branchOne = Branch::create(['school_id' => $school->id, 'name' => 'North', 'code' => 'NORTH']);
+        Branch::create(['school_id' => $school->id, 'name' => 'South', 'code' => 'SOUTH']);
+        SchoolMembership::create(['user_id' => $owner->id, 'school_id' => $school->id, 'role' => 'school_owner', 'is_active' => true]);
+
+        $this->actingAs($owner)->get(route('schools.students.index', $school))
+            ->assertOk()->assertSee('Student register')->assertSee('North')->assertSee('South');
+
+        $this->actingAs($owner)->post(route('schools.students.store', $school), [
+            'admission_number' => 'STU-001', 'full_name' => 'Amina Khan',
+            'date_of_birth' => '2015-04-12', 'gender' => 'female',
+            'guardian_name' => 'Farooq Khan', 'guardian_phone' => '03001234567',
+            'branch_id' => $branchOne->id,
+        ])->assertRedirect(route('schools.students.index', $school));
+
+        $this->assertDatabaseHas('students', [
+            'school_id' => $school->id, 'branch_id' => $branchOne->id,
+            'admission_number' => 'STU-001', 'full_name' => 'Amina Khan', 'created_by' => $owner->id,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'school_id' => $school->id, 'branch_id' => $branchOne->id, 'event' => 'school.student.created',
+        ]);
+    }
+
+    public function test_branch_staff_can_only_view_students_in_their_assigned_branch(): void
+    {
+        $teacher = User::factory()->create();
+        $school = School::create(['name' => 'Branch Students Academy', 'slug' => 'branch-students-academy', 'status' => 'active']);
+        $assigned = Branch::create(['school_id' => $school->id, 'name' => 'Assigned', 'code' => 'ASSIGNED']);
+        $other = Branch::create(['school_id' => $school->id, 'name' => 'Other', 'code' => 'OTHER']);
+        SchoolMembership::create(['user_id' => $teacher->id, 'school_id' => $school->id, 'branch_id' => $assigned->id, 'role' => 'teacher', 'is_active' => true]);
+        \App\Models\Student::create(['school_id' => $school->id, 'branch_id' => $assigned->id, 'admission_number' => 'A-001', 'full_name' => 'Visible Student']);
+        \App\Models\Student::create(['school_id' => $school->id, 'branch_id' => $other->id, 'admission_number' => 'B-001', 'full_name' => 'Hidden Student']);
+
+        $this->actingAs($teacher)->get(route('schools.students.index', $school))
+            ->assertOk()->assertSee('Visible Student')->assertDontSee('Hidden Student');
+
+        $this->actingAs($teacher)->post(route('schools.students.store', $school), [
+            'admission_number' => 'A-002', 'full_name' => 'Unauthorized Entry', 'branch_id' => $assigned->id,
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('students', ['admission_number' => 'A-002']);
+    }
+
+    public function test_student_admission_number_is_unique_across_the_school(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Unique Students Academy', 'slug' => 'unique-students-academy', 'status' => 'active']);
+        $first = Branch::create(['school_id' => $school->id, 'name' => 'First', 'code' => 'FIRST']);
+        $second = Branch::create(['school_id' => $school->id, 'name' => 'Second', 'code' => 'SECOND']);
+        SchoolMembership::create(['user_id' => $owner->id, 'school_id' => $school->id, 'role' => 'school_owner', 'is_active' => true]);
+        \App\Models\Student::create(['school_id' => $school->id, 'branch_id' => $first->id, 'admission_number' => 'DUP-01', 'full_name' => 'Existing Student']);
+
+        $this->actingAs($owner)->from(route('schools.students.index', $school))
+            ->post(route('schools.students.store', $school), [
+                'admission_number' => 'DUP-01', 'full_name' => 'Duplicate Student', 'branch_id' => $second->id,
+            ])->assertRedirect(route('schools.students.index', $school))
+              ->assertSessionHasErrors('admission_number');
+
+        $this->assertDatabaseCount('students', 1);
+    }
+
+    public function test_student_cannot_be_assigned_to_another_school_or_inactive_branch(): void
+    {
+        $owner = User::factory()->create();
+        $school = School::create(['name' => 'Scoped Students Academy', 'slug' => 'scoped-students-academy', 'status' => 'active']);
+        $otherSchool = School::create(['name' => 'Foreign Students Academy', 'slug' => 'foreign-students-academy', 'status' => 'active']);
+        $foreign = Branch::create(['school_id' => $otherSchool->id, 'name' => 'Foreign', 'code' => 'FOREIGN']);
+        $inactive = Branch::create(['school_id' => $school->id, 'name' => 'Inactive', 'code' => 'INACTIVE', 'is_active' => false]);
+        SchoolMembership::create(['user_id' => $owner->id, 'school_id' => $school->id, 'role' => 'school_owner', 'is_active' => true]);
+
+        $this->actingAs($owner)->post(route('schools.students.store', $school), [
+            'admission_number' => 'X-001', 'full_name' => 'Foreign Branch Student', 'branch_id' => $foreign->id,
+        ])->assertNotFound();
+        $this->actingAs($owner)->post(route('schools.students.store', $school), [
+            'admission_number' => 'X-002', 'full_name' => 'Inactive Branch Student', 'branch_id' => $inactive->id,
+        ])->assertNotFound();
+
+        $this->assertDatabaseCount('students', 0);
+    }
+
+    public function test_school_membership_is_required_to_open_student_register(): void
+    {
+        $user = User::factory()->create();
+        $school = School::create(['name' => 'Private Register Academy', 'slug' => 'private-register-academy', 'status' => 'active']);
+
+        $this->actingAs($user)->get(route('schools.students.index', $school))->assertForbidden();
+    }
+
+
 }
