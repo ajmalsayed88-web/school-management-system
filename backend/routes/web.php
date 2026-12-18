@@ -37,6 +37,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 });
 
+Route::get('/apply', [SchoolApplicationController::class, 'create'])->name('school-applications.create');
+
 Route::post('/school-applications', [SchoolApplicationController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('school-applications.store');
