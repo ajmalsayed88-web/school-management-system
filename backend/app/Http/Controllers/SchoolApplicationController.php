@@ -36,24 +36,34 @@ class SchoolApplicationController extends Controller
         ], 201);
     }
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse|View
     {
-        return response()->json([
-            'applications' => SchoolApplication::query()
-                ->where('status', 'pending')
-                ->orderBy('created_at')
-                ->get([
-                    'id', 'applicant_name', 'applicant_email', 'applicant_phone',
-                    'school_name', 'requested_slug', 'created_at',
-                ]),
-        ]);
+        $applications = SchoolApplication::query()
+            ->where('status', 'pending')
+            ->orderBy('created_at')
+            ->get([
+                'id', 'applicant_name', 'applicant_email', 'applicant_phone',
+                'school_name', 'requested_slug', 'created_at',
+            ]);
+
+        if (! $request->expectsJson()) {
+            return view('platform.school-applications.index', compact('applications'));
+        }
+
+        return response()->json(['applications' => $applications]);
     }
 
     public function approve(
+        Request $request,
         SchoolApplication $schoolApplication,
         SchoolApplicationWorkflow $workflow
-    ): JsonResponse {
-        $school = $workflow->approve($schoolApplication, request()->user());
+    ): JsonResponse|RedirectResponse {
+        $school = $workflow->approve($schoolApplication, $request->user());
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('platform.school-applications.index')
+                ->with('status', 'Approved '.$school->name.'. The owner onboarding notifications have been queued.');
+        }
 
         return response()->json([
             'message' => 'School application approved.',
@@ -70,7 +80,7 @@ class SchoolApplicationController extends Controller
         Request $request,
         SchoolApplication $schoolApplication,
         SchoolApplicationWorkflow $workflow
-    ): JsonResponse {
+    ): JsonResponse|RedirectResponse {
         $validated = $request->validate([
             'reason' => ['required', 'string', 'min:3', 'max:2000'],
         ]);
@@ -80,6 +90,11 @@ class SchoolApplicationController extends Controller
             $request->user(),
             $validated['reason'],
         );
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('platform.school-applications.index')
+                ->with('status', 'Rejected the application for '.$application->school_name.'.');
+        }
 
         return response()->json([
             'message' => 'School application rejected.',
